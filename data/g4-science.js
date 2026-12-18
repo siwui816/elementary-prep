@@ -296,8 +296,7 @@
    "options": [
     "喉嚨變得冰冰的",
     "喉嚨在振動",
-    "喉嚨完全不會動"
-   ],
+    "喉嚨完全不會動", "喉嚨會發出亮光"],
    "answer": 1,
    "section": "二、選擇題（每題 3 分，共 54 分）"
   },
@@ -357,8 +356,7 @@
    "options": [
     "把卡紙二往上移一點",
     "把三個小洞排成一高一低交錯",
-    "三個小洞排成一直線"
-   ],
+    "三個小洞排成一直線", "把其中一個小洞用黑紙貼住"],
    "answer": 2
   },
   {
@@ -503,15 +501,15 @@
   {
    "type": "single",
    "points": 3,
-   "stem": "承上題，比較甲和丙的燈泡亮度，下列哪一個正確？",
+   "stem": "看下圖（和上一題的圖相同），比較甲和丙的燈泡亮度，下列哪一個正確？",
+   "fig": "<svg viewBox='0 0 352 148' width='352' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><circle cx='55' cy='34' r='11' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><path d='M51 38 L53 31 L55 36 L57 31 L59 38' fill='none' stroke='var(--mute)' stroke-width='1.2'/><rect x='49' y='43' width='12' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><rect x='35' y='49' width='40' height='7' rx='2' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.2'/><rect x='35' y='91' width='36' height='14' rx='2' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><rect x='71' y='95' width='4' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><text x='64' y='102.5' font-size='13' fill='var(--red)' text-anchor='middle' font-weight='700'>+</text><text x='42' y='102.5' font-size='13' fill='var(--blue)' text-anchor='middle' font-weight='700'>−</text><path d='M33 98 H15 V52 H37' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M77 98 H95 V52 H73' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><text x='55' y='140' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>甲</text><circle cx='175' cy='34' r='11' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><path d='M171 38 L173 31 L175 36 L177 31 L179 38' fill='none' stroke='var(--mute)' stroke-width='1.2'/><rect x='169' y='43' width='12' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><rect x='155' y='49' width='40' height='7' rx='2' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.2'/><rect x='136' y='91' width='34' height='14' rx='2' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><rect x='170' y='95' width='4' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><text x='163' y='102.5' font-size='13' fill='var(--red)' text-anchor='middle' font-weight='700'>+</text><text x='143' y='102.5' font-size='13' fill='var(--blue)' text-anchor='middle' font-weight='700'>−</text><rect x='176' y='91' width='34' height='14' rx='2' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><rect x='210' y='95' width='4' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><text x='203' y='102.5' font-size='13' fill='var(--red)' text-anchor='middle' font-weight='700'>+</text><text x='183' y='102.5' font-size='13' fill='var(--blue)' text-anchor='middle' font-weight='700'>−</text><path d='M134 98 H124 V52 H157' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M216 98 H226 V52 H193' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><text x='175' y='140' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>乙</text><circle cx='295' cy='34' r='11' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><path d='M291 38 L293 31 L295 36 L297 31 L299 38' fill='none' stroke='var(--mute)' stroke-width='1.2'/><rect x='289' y='43' width='12' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><rect x='275' y='49' width='40' height='7' rx='2' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.2'/><rect x='275' y='79' width='36' height='14' rx='2' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><rect x='311' y='83' width='4' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><text x='304' y='90.5' font-size='13' fill='var(--red)' text-anchor='middle' font-weight='700'>+</text><text x='282' y='90.5' font-size='13' fill='var(--blue)' text-anchor='middle' font-weight='700'>−</text><rect x='275' y='105' width='36' height='14' rx='2' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><rect x='311' y='109' width='4' height='6' fill='var(--line)' stroke='var(--ink)' stroke-width='1'/><text x='304' y='116.5' font-size='13' fill='var(--red)' text-anchor='middle' font-weight='700'>+</text><text x='282' y='116.5' font-size='13' fill='var(--blue)' text-anchor='middle' font-weight='700'>−</text><path d='M273 86 H255 V52 H277' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M273 112 H255 V86' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M317 86 H335 V52 H313' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M317 112 H335 V86' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><circle cx='255' cy='86' r='2.5' fill='var(--ink)'/><circle cx='335' cy='86' r='2.5' fill='var(--ink)'/><text x='295' y='140' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>丙</text></svg>",
    "topic": "電池的串聯與並聯",
    "level": "難",
    "explain": "電池<b>並聯</b>時，燈泡亮度和只接一顆電池差不多，但可以用比較久。",
    "options": [
     "甲比丙亮很多",
     "丙比甲亮很多",
-    "差不多亮"
-   ],
+    "差不多亮", "甲會亮，丙不會亮"],
    "answer": 2
   },
   {
@@ -525,8 +523,7 @@
    "options": [
     "仍然會亮",
     "跟著熄滅",
-    "立刻冒煙燒壞"
-   ],
+    "立刻冒煙燒壞", "變成一閃一閃的"],
    "answer": 0
   },
   {
@@ -539,8 +536,7 @@
    "options": [
     "燈泡串聯",
     "燈泡並聯",
-    "沒有用電線連接"
-   ],
+    "沒有用電線連接", "燈泡沒有接上電源"],
    "answer": 1
   },
   {

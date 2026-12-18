@@ -372,7 +372,7 @@ var svg = function (h, body) { return "<svg viewBox='0 0 340 " + h + "' xmlns='h
       explain: "投降的「降」讀 ㄒㄧㄤˊ；下降、降落、降雨都讀 ㄐㄧㄤˋ。" },
     { type: "single", points: 2, topic: "部首與部件", level: "易",
       stem: "「狐」這個字的部首是什麼？",
-      options: ["犬", "瓜", "爪"],
+      options: ["犬", "瓜", "爪", "豸"],
       answer: 0,
       explain: "「狐」是動物，左邊的「犭」就是犬部。" },
     { type: "single", points: 2, topic: "部首與部件", level: "難",
@@ -479,7 +479,7 @@ var svg = function (h, body) { return "<svg viewBox='0 0 340 " + h + "' xmlns='h
       explain: "(D) 包含了三組的重點和老師的結論，最完整。(A)(B) 只是細節，(C) 文章沒有寫。" },
     { type: "single", points: 3, passage: "p2", topic: "摘要與圖表", level: "易",
       stem: "如果要把文中「組別、讀的故事、讀出的道理」整理在一起，方便比較，最適合用哪一種方式？",
-      options: ["折線圖", "圓形圖", "表格"],
+      options: ["折線圖", "圓形圖", "表格", "地圖"],
       answer: 2,
       explain: "要把幾組的資料並排比較，用表格最清楚。折線圖看變化、圓形圖看比例，都不適合文字資料。" },
 

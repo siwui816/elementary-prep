@@ -21,7 +21,7 @@ for (const file of process.argv.slice(2)) {
     if (q.passage && !(s.passages || {})[q.passage]) err.push(`第 ${n} 題 passage ${q.passage} 不存在`);
     if (t !== 'open' && !q.explain) warn.push(`第 ${n} 題沒有 explain`);
     if (t === 'single') {
-      if (!Array.isArray(q.options) || q.options.length < 3 || q.options.length > 4) err.push(`第 ${n} 題要 3–4 個選項`);
+      if (!Array.isArray(q.options) || q.options.length !== 4) err.push(`第 ${n} 題要剛好 4 個選項`);
       else if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) err.push(`第 ${n} 題 answer 超出範圍`);
       else if (new Set(q.options).size !== q.options.length) err.push(`第 ${n} 題有重複選項`);
       pos[q.answer] = (pos[q.answer] || 0) + 1; singles.push([n, q.answer]);
@@ -47,6 +47,20 @@ for (const file of process.argv.slice(2)) {
   }
   for (let k = 3; k < tfs.length; k++) if (tfs[k] === tfs[k - 1] && tfs[k] === tfs[k - 2] && tfs[k] === tfs[k - 3]) warn.push('是非題連續 4 題答案相同');
   if (tfs.length >= 4 && tfs.every((v, k) => k === 0 || v !== tfs[k - 1])) err.push('是非題 ○✕ 完全交替');
+  /* 題目說有的東西真的要有 */
+  const textOnly = x => String(x || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '');
+  let sec = null; const secs = [];
+  s.questions.forEach((q, i) => {
+    const n = i + 1, t = q.type || 'single', st = textOnly(q.stem);
+    if (q.section) { sec = {t: q.section, sum: 0}; secs.push(sec); } if (sec) sec.sum += q.points;
+    if (/[畫劃]線/.test(st) && t === 'single' && !q.options.every(o => /<u>[^<]+<\/u>/.test(o))) err.push(`第 ${n} 題說畫線，但有選項沒畫線`);
+    if (/改錯字/.test(sec?.t || '') && !/<u>/.test(q.stem)) err.push(`第 ${n} 題改錯字沒有畫線`);
+    if (/(^|[^加])上圖(?!片)/.test(st)) err.push(`第 ${n} 題寫「上圖」，但圖在題目下面`);
+    if (/(下圖|看圖|長條圖回答|折線圖回答|picture)/.test(st) && !q.fig) err.push(`第 ${n} 題提到圖，但沒有 fig`);
+    if (/承上題/.test(st)) err.push(`第 ${n} 題「承上題」在錯題本會看不懂`);
+    if (s.id === 'english' && t === 'fill' && /[A-Za-z] _|[a-z] <span class='blank'/.test(q.stem) && /拼字/.test(sec?.t || '') && !q.say) err.push(`第 ${n} 題拼字題沒有 say（發音）`);
+  });
+  secs.forEach(x => { const m = x.t.match(/共 ?(\d+) ?分/); if (m && +m[1] !== x.sum) err.push(`「${x.t}」實際是 ${x.sum} 分`); });
   (s.notes || []).forEach((n, i) => { if (!n.fig) warn.push(`重點卡 ${i + 1}（${n.topic}）沒有 fig`); });
   const all = JSON.stringify(s).replace(/<svg[^>]*role=\\?'img\\?'.*?<\/svg>/g, ''); // art/ 插圖庫的物件固定色不算
   const hex = all.match(/(fill|stroke|color)\s*[:=]\s*['\\"]*#[0-9a-fA-F]{3,6}/g); if (hex) warn.push(`寫死色碼 ${hex.length} 處，例如 ${hex[0]}`);

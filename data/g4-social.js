@@ -284,7 +284,7 @@
       explain: "有了電燈，晚上也有光線可以活動，作息就不再只跟著太陽。" },
     { type: "single", points: 2, level: "中", topic: "現代的作息",
       stem: "下列哪一種人，最可能需要輪班，有時半夜也要上班？",
-      options: ["醫院急診室的護理師", "上學的國小學生", "只在早上營業的早餐店老闆"], answer: 0,
+      options: ["醫院急診室的護理師", "上學的國小學生", "只在早上營業的早餐店老闆", "白天上課的國小老師"], answer: 0,
       explain: "急診室 24 小時都要有人照顧病人，所以護理師要輪班，有時要上夜班。" },
     { type: "single", points: 2, level: "易", topic: "傳統的節慶",
       stem: "農曆正月十五日，小安一家人提燈籠、猜燈謎、吃湯圓。這是哪一個節日？",
@@ -362,7 +362,7 @@
       explain: "訪問前先問「可以訪問您嗎？」是尊重受訪者的好習慣。" },
     { type: "single", points: 3, level: "難", topic: "傳統的節慶",
       fig: "<svg viewBox='0 0 340 110' xmlns='http://www.w3.org/2000/svg'><line x1='15' y1='55' x2='325' y2='55' stroke='var(--ink)' stroke-width='3'/><circle cx='30' cy='55' r='7' fill='var(--red)'/><circle cx='80' cy='55' r='7' fill='var(--red)'/><circle cx='140' cy='55' r='7' fill='var(--red)'/><circle cx='200' cy='55' r='7' fill='var(--red)'/><circle cx='250' cy='55' r='7' fill='var(--red)'/><circle cx='305' cy='55' r='7' fill='var(--red)'/><text x='14' y='35' font-size='14' fill='var(--ink)'>春節</text><text x='64' y='85' font-size='14' fill='var(--ink)'>元宵</text><text x='124' y='35' font-size='14' fill='var(--ink)'>端午</text><text x='184' y='85' font-size='14' fill='var(--ink)'>中元</text><text x='234' y='35' font-size='14' fill='var(--ink)'>中秋</text><text x='289' y='85' font-size='14' fill='var(--ink)'>重陽</text><text x='110' y='106' font-size='13' fill='var(--mute)'>農曆一年的節慶（左早右晚）</text></svg>",
-      stem: "上圖是農曆一年中的幾個傳統節慶。哪一組的兩個節日，都在農曆某個月的「十五日」（月圓的日子）？",
+      stem: "下圖是農曆一年中的幾個傳統節慶。哪一組的兩個節日，都在農曆某個月的「十五日」（月圓的日子）？",
       options: ["春節、端午", "元宵、中秋", "端午、重陽", "春節、重陽"], answer: 1,
       explain: "元宵是正月十五、中秋是八月十五（中元是七月十五也是）。春節是正月初一，端午五月初五，重陽九月初九。" },
 

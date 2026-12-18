@@ -185,7 +185,7 @@
     {
       type: "single", points: 3, topic: "複合圖形面積", level: "難",
       stem: "下圖是一個環形（像甜甜圈），大圓半徑 5 公分，小圓半徑 3 公分，兩個圓的圓心相同。著色部分的面積是多少平方公分？（圓周率用 3.14）",
-      fig: "<svg viewBox='0 0 220 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='100' r='85' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='2'/><circle cx='100' cy='100' r='51' fill='var(--paper)' stroke='var(--ink)' stroke-width='2'/><circle cx='100' cy='100' r='3' fill='var(--ink)'/><line x1='100' y1='100' x2='185' y2='100' stroke='var(--red)' stroke-width='2'/><line x1='100' y1='100' x2='100' y2='49' stroke='var(--blue)' stroke-width='2'/><text x='155' y='94' font-size='13' text-anchor='middle' fill='var(--red)'>5 公分</text><text x='106' y='80' font-size='13' fill='var(--blue)'>3 公分</text></svg>",
+      fig: "<svg viewBox='0 0 220 200' xmlns='http://www.w3.org/2000/svg'><circle cx='100' cy='100' r='85' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='2'/><circle cx='100' cy='100' r='51' fill='var(--paper)' stroke='var(--ink)' stroke-width='2'/><circle cx='100' cy='100' r='3' fill='var(--ink)'/><line x1='100' y1='100' x2='185' y2='100' stroke='var(--red)' stroke-width='2'/><line x1='100' y1='100' x2='100' y2='49' stroke='var(--blue)' stroke-width='2'/><text x='146' y='116' font-size='13' text-anchor='end' fill='var(--red)'>5 公分</text><text x='96' y='80' font-size='13' text-anchor='end' fill='var(--blue)'>3 公分</text></svg>",
       options: ["12.56 平方公分", "50.24 平方公分", "78.5 平方公分", "28.26 平方公分"],
       answer: 1,
       explain: "大圓面積 5 × 5 × 3.14 ＝ 78.5；小圓面積 3 × 3 × 3.14 ＝ 28.26；著色部分＝78.5 − 28.26 ＝ 50.24（平方公分）。不能先算 5 − 3 ＝ 2 再求面積。"
@@ -200,7 +200,7 @@
     {
       type: "single", points: 3, topic: "速率", level: "易",
       stem: "阿哲騎腳踏車，3 小時一共騎了 36 公里。他平均的時速是多少？",
-      options: ["時速 12 公里", "時速 33 公里", "時速 108 公里"],
+      options: ["時速 12 公里", "時速 33 公里", "時速 108 公里", "時速 39 公里"],
       answer: 0,
       explain: "速率＝距離 ÷ 時間＝36 ÷ 3 ＝ 12，時速 12 公里。"
     },

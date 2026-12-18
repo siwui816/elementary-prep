@@ -361,11 +361,11 @@ function wrongBook() {
         const ctrl = t === 'single' ? `<div class="opts" style="margin-left:0">${x.q.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="bub">${L[k]}</span><span>${o}</span></button>`).join('')}</div>`
           : t === 'tf' ? `<div class="opts tfo" style="margin-left:0">${['○ 對', '✕ 錯'].map((o, k) => `<button class="opt" data-k="${k}"><span>${o}</span></button>`).join('')}</div>`
           : `<div class="fills" style="margin-left:0">${x.q.answer.map((_, j) => `<label class="fill"><span>${esc((x.q.blanks || [])[j] || (x.q.answer.length > 1 ? `第 ${j + 1} 格` : '答'))}</span><input data-wb="${j}" autocomplete="off"></label>`).join('')}${x.q.unit ? `<span class="mute">${x.q.unit}</span>` : ''}<button class="wcheck">對答案</button></div>`;
-        return `<article class="wq" data-s="${x.id}" data-k="${x.k}">
+        return `<article class="wq" data-s="${x.id}" data-k="${x.k}"${x.q.say != null ? ` data-say="${esc(x.q.say)}"` : ''}>
           <p class="wmeta"><span class="tag2">${NAMES[x.id]}</span>${esc(x.ex.title)}・第 ${x.i + 1} 題・${esc(x.q.topic || '')}${x.fixed ? '<span class="fixed">已訂正</span>' : ''}</p>
           ${p ? `<details class="passage"><summary>先看文章</summary><div>${p.title ? `<h4>${p.title}</h4>` : ''}${p.html || ''}</div></details>` : ''}
           <div class="stem"><div><span class="qt t-${t}">${TYPE[t]}</span>${x.q.stem || ''}</div></div>
-          ${x.q.fig ? `<div class="fig" style="margin-left:0">${x.q.fig}</div>` : ''}
+          ${x.q.fig ? `<div class="fig" style="margin-left:0">${figHTML(x.q.fig)}</div>` : ''}
           <p class="small mute" style="margin:6px 0">當時寫：${yourText(x.q, x.i, state[x.ex.key])}</p>
           ${ctrl}
           <div class="explain" hidden style="margin-left:0"></div>
@@ -452,7 +452,7 @@ function subject(id, view) {
   <div id="view"></div>`;
   const box = document.getElementById('view');
   ({'': scopeView, notes, exam:examView, print:paper})[view || ''](s, box);
-  if (id === 'english' && view !== 'print') app.querySelector('.shead .tabs')?.insertAdjacentHTML('beforebegin', '<p class="ehint noprint small"><b>可以聽發音：</b>點一下有藍色虛線的英文，就會念給你聽；每題也有「聽題目」按鈕。建議戴耳機。</p>');
+  if (id === 'english' && view !== 'print') app.querySelector('.shead .tabs')?.insertAdjacentHTML('beforebegin', '<p class="ehint noprint small"><b>可以聽發音：</b>點一下有藍色虛線的英文，就會念給你聽；每題也有「聽題目」按鈕，選項旁的小喇叭可以只聽那個選項。建議戴耳機。</p>');
 }
 
 function scopeView(s, box) {
@@ -644,6 +644,8 @@ const yourText = (q, i, st) => {
   }
 };
 
+/* 題目的圖：沒寫寬度的話，電腦上最多放大 1.3 倍，不會撐滿整頁 */
+const figHTML = f => String(f).replace(/<svg (?![^>]*\swidth=)(?=[^>]*viewBox=['"][\d.]+ [\d.]+ ([\d.]+))/g, (m, w) => `<svg style="width:${Math.round(w * 1.3)}px" `);
 function qHTML(q, i, st, done, fk) {
   const t = typ(q), a = st.ans[i], P = pts(q);
   const sc = done ? scoreQ(q, i, st) : null;
@@ -680,9 +682,9 @@ function qHTML(q, i, st, done, fk) {
     }
   }
   const ok = done && sc != null && sc >= P;
-  return `<div class="q t-${t}" id="q${i}" data-ok="${ok ? 1 : 0}">
+  return `<div class="q t-${t}" id="q${i}" data-ok="${ok ? 1 : 0}"${q.say != null ? ` data-say="${esc(q.say)}"` : ''}>
     <div class="stem"><span class="no">${i + 1}.</span><div>${tag}${q.stem || ''}</div></div>
-    ${q.fig ? `<div class="fig">${q.fig}</div>` : ''}
+    ${q.fig ? `<div class="fig">${figHTML(q.fig)}</div>` : ''}
     ${body}${exp}
     ${fk ? flagHTML(fk) : ''}
   </div>`;
@@ -722,7 +724,7 @@ function paper(s, box) {
     else if (t === 'calc') b = `<div class="workbox"></div><div class="fills"><span class="pbox">答：＿＿＿＿＿＿＿＿${q.unit || ''}</span></div>`;
     else if (t === 'open') b = '<div class="lines"></div>';
     const pre = t === 'tf' || t === 'single' ? '<span class="pparen">（　　）</span>' : '';
-    body += `<div class="q pq t-${t}"><div class="stem"><span class="no">${pre}${i + 1}.</span><div>${q.stem || ''}<span class="small mute">（${pts(q)} 分）</span></div></div>${q.fig ? `<div class="fig">${q.fig}</div>` : ''}${b}</div>`;
+    body += `<div class="q pq t-${t}"${q.say != null ? ` data-say="${esc(q.say)}"` : ''}><div class="stem"><span class="no">${pre}${i + 1}.</span><div>${q.stem || ''}<span class="small mute">（${pts(q)} 分）</span></div></div>${q.fig ? `<div class="fig">${figHTML(q.fig)}</div>` : ''}${b}</div>`;
   });
   const ans = `<div class="ans">${ex.qs.map((q, i) => typ(q) === 'open' ? `<p><b>${i + 1}.</b> 參考答案：${q.sample || ''}</p>` : `<p><b>${i + 1}. ${ansText(q)}</b> <span class="small">${q.explain || ''}</span></p>`).join('')}</div>`;
   box.innerHTML = `<section class="band"><div class="wrap paper">${pchooser}
@@ -769,7 +771,31 @@ function route() {
 }
 
 /* ---------- 英語發音：點英文就念出來 ---------- */
-const EN_RE = /[A-Za-z][A-Za-z'’]*(?:[ \-]+[A-Za-z][A-Za-z'’]*)*(?:[.?!,](?=\s|$))?/g;
+/* 從一段文字挑出可以念的英文句子（保留數字、逗號；中文、斜線、底線、換行會斷開） */
+const EN_FRAG = /^(es|ies|oi|oy|ou|ow|ch|sh|sk|cil|ty|teen|er|(oi ?)+|\w+-\w+-\w+-?\w*)$/i;
+function enRuns(s, lone) {
+  const out = [], re = /[A-Za-z0-9$][A-Za-z0-9'’"“” ,;:.?!%$\-]*/g; let m;
+  const push = (st, en) => {
+    while (st < en && /[\s,;:.?!'’"“”\-]/.test(s[st])) st++;
+    while (en > st && /[\s,;:'’"“”\-]/.test(s[en - 1])) en--;
+    let t = s.slice(st, en);
+    const num = t.match(/^([a-z]+(?:teen|ty))( \d+)$/i); if (num) { en -= num[2].length; t = num[1]; }   // fifty 50 → 只念一次
+    const words = t.match(/[A-Za-z]+/g) || [];
+    const ok = words.some(w => w.length > 1 && /[aeiouy]/i.test(w)) ? !EN_FRAG.test(t) : lone && /^(a|I)$/.test(t);
+    if (ok) out.push({st, en, t});
+  };
+  while ((m = re.exec(s))) {
+    const base = m.index, r = m[0]; let a = 0;
+    for (let i = 0; i < r.length; i++) {
+      const c = r[i], nx = r[i + 1];
+      const sent = /[.?!]/.test(c) && (nx == null || /[\s"“”]/.test(nx)) && !/\b(Mr|Mrs|Ms|Dr)$/.test(r.slice(a, i));
+      const colon = c === ':' && !(/\d/.test(r[i - 1] || '') && /\d/.test(nx || ''));
+      if (sent || colon) { push(base + a, base + i + (sent ? 1 : 0)); a = i + 1; }
+    }
+    push(base + a, base + r.length);
+  }
+  return out;
+}
 let enVoice = null;
 const pickVoice = () => {
   try {
@@ -778,56 +804,74 @@ const pickVoice = () => {
   } catch (e) {}
 };
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+let speaking = [];   // 留住參照，避免瀏覽器念到一半就回收
 function speak(text, el) {
   let synth; try { synth = window.speechSynthesis; } catch (e) {}
-  if (!synth || !text) { if (el) el.title = '這個瀏覽器不能播放語音'; return; }
+  const parts = (Array.isArray(text) ? text : [text]).filter(Boolean);
+  if (!synth || !parts.length) { if (el) el.title = '這個瀏覽器不能播放語音'; return; }
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[’]/g, "'").replace(/_+/g, ' blank '));
-  u.lang = 'en-US'; u.rate = 0.8; if (enVoice) u.voice = enVoice;
-  document.querySelectorAll('.say.on,.sayq.on').forEach(x => x.classList.remove('on'));
-  if (el) { el.classList.add('on'); u.onend = u.onerror = () => el.classList.remove('on'); }
-  synth.speak(u);
+  document.querySelectorAll('.say.on,.sayq.on,.osay.on').forEach(x => x.classList.remove('on'));
+  if (el) el.classList.add('on');
+  speaking = parts.map(t => {
+    const u = new SpeechSynthesisUtterance(t.replace(/[’]/g, "'"));
+    u.lang = 'en-US'; u.rate = 0.8; if (enVoice) u.voice = enVoice; return u;
+  });
+  if (el) speaking[speaking.length - 1].onend = () => el.classList.remove('on');
+  speaking.forEach(u => synth.speak(u));
 }
-const SKIP = 'button,textarea,input,select,svg,script,style,.say,.sayq,.flag,.qt,.tag';
+const SKIP = 'button,textarea,input,select,svg,script,style,.say,.sayq,.osay,.flag,.qt,.tag,.tag2,.no,.bub,.wmeta,.unit,.blank,[data-say]:not([data-say=""]) .stem';
+/* 把元素裡的文字接起來，同時記住每個字在哪個節點；<u>、<b> 不會把單字切斷 */
+function flatText(rootEl, skip = SKIP) {
+  let s = ''; const map = [];
+  const brk = () => { s += '\n'; map.push(null); };
+  (function walk(n) {
+    if (n.nodeType === 3) { for (let i = 0; i < n.length; i++) map.push([n, i]); s += n.data; return; }
+    if (n.nodeType !== 1) return;
+    if (n !== rootEl && n.matches(skip)) return brk();
+    if (n.tagName === 'BR') return brk();
+    const inl = getComputedStyle(n).display === 'inline';   // 分在不同格的字不會連成一句
+    if (!inl) brk();
+    [...n.childNodes].forEach(walk); if (!inl) brk();
+  })(rootEl);
+  return {s, map};
+}
 function sayify(rootEl) {
   if (!rootEl) return;
-  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {acceptNode: n => {
-    const p = n.parentElement;
-    if (!p || p.closest(SKIP) || !/[A-Za-z]{2}/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
-    return NodeFilter.FILTER_ACCEPT;
-  }});
-  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(n => {
-    const s = n.nodeValue; let last = 0, m; const frag = document.createDocumentFragment(); let hit = false;
-    EN_RE.lastIndex = 0;
-    while ((m = EN_RE.exec(s))) {
-      if (!/[A-Za-z]{2}|^[AI]$/.test(m[0]) || /^[A-D]$/.test(m[0])) continue;
-      hit = true;
-      frag.append(s.slice(last, m.index));
-      const sp = document.createElement('span'); sp.className = 'say'; sp.tabIndex = 0; sp.setAttribute('role', 'button'); sp.title = '點一下聽發音'; sp.textContent = m[0];
-      frag.append(sp); last = m.index + m[0].length;
-    }
-    if (!hit) return;
-    frag.append(s.slice(last)); n.replaceWith(frag);
+  const {s, map} = flatText(rootEl);
+  enRuns(s).reverse().forEach(({st, en, t}) => {
+    const a = map[st], b = map[en - 1]; if (!a || !b) return;
+    const r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1);
+    const sp = document.createElement('span'); sp.className = 'say'; sp.tabIndex = 0; sp.setAttribute('role', 'button'); sp.title = '點一下聽發音'; sp.dataset.t = t;
+    sp.append(r.extractContents()); r.insertNode(sp);
   });
-  /* 每題加「聽題目」 */
-  rootEl.querySelectorAll('.q').forEach(q => {
-    if (q.querySelector(':scope > .sayq') || !/[A-Za-z]{2}/.test(q.querySelector('.stem')?.textContent + [...q.querySelectorAll('.opt')].map(o => o.textContent).join(''))) return;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost sayq noprint'; b.textContent = '聽題目';
+  rootEl.querySelectorAll('u:empty,b:empty').forEach(x => x.remove());
+  const qs = [...rootEl.querySelectorAll('.q,.wq')]; if (rootEl.matches('.q,.wq')) qs.push(rootEl);
+  qs.forEach(q => {
+    /* 選項旁的小喇叭：聽單一選項，不會選到答案 */
+    q.querySelectorAll('button.opt').forEach(o => {
+      if (o.querySelector('.osay') || !optText(o).length) return;
+      const i = document.createElement('span'); i.className = 'osay noprint'; i.setAttribute('role', 'button'); i.setAttribute('aria-label', '聽這個選項'); i.title = '聽這個選項'; o.append(i);
+    });
+    if (q.querySelector(':scope > .sayq') || !readQuestion(q).length) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost sayq noprint'; b.textContent = q.dataset.say ? (/[.?!]$/.test(q.dataset.say) ? '聽句子' : '聽單字') : '聽題目';
     q.querySelector('.stem')?.after(b);
   });
 }
-const enText = el => (el?.textContent || '').match(EN_RE)?.filter(x => /[A-Za-z]{2}|^[AI]$/.test(x)).join(' ') || '';
+const READ_SKIP = 'svg,.qt,.no,.bub,.osay,.sayq,.blank,.small';
+const optText = o => { const s = flatText(o, READ_SKIP).s; return /[\u4e00-\u9fff]/.test(s) ? [] : enRuns(s, true).map(r => r.t); };   // 中文選項不念
+/* 「聽題目」要念的內容：拼字題念整個單字，其他題念題目再念選項 */
 function readQuestion(q) {
-  const parts = [enText(q.querySelector('.stem'))];
-  q.querySelectorAll('.opts .opt').forEach((o, k) => { const t = enText(o.querySelector('span:last-child')); if (t) parts.push(`${L[k]}. ${t}`); });
-  return parts.filter(Boolean).join('. ');
+  if (q.dataset.say != null) return q.dataset.say ? [q.dataset.say] : [];   // say: '' ＝ 中文題，不放按鈕
+  const stem = q.querySelector('.stem'), parts = stem ? enRuns(flatText(stem, READ_SKIP).s, true).map(r => r.t) : [];
+  q.querySelectorAll('.opts:not(.tfo) .opt').forEach((o, k) => { const t = optText(o); if (t.length) parts.push(L[k] + '.', ...t); });
+  return parts;
 }
 document.addEventListener('click', e => {
-  const s = e.target.closest('.say'); if (s) { e.preventDefault(); e.stopPropagation(); speak(s.textContent, s); return; }
-  const b = e.target.closest('.sayq'); if (b) { speak(readQuestion(b.closest('.q')), b); }
+  const s = e.target.closest('.say'); if (s) { e.preventDefault(); e.stopPropagation(); speak(s.dataset.t, s); return; }
+  const o = e.target.closest('.osay'); if (o) { e.preventDefault(); e.stopPropagation(); speak(optText(o.closest('.opt')), o); return; }
+  const b = e.target.closest('.sayq'); if (b) { e.stopPropagation(); speak(readQuestion(b.closest('.q,.wq')), b); }
 }, true);
-document.addEventListener('keydown', e => { const s = e.target.closest?.('.say'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); speak(s.textContent, s); } });
+document.addEventListener('keydown', e => { const s = e.target.closest?.('.say'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); speak(s.dataset.t, s); } });
 let sayTimer = null;
 new MutationObserver(() => {
   clearTimeout(sayTimer);
@@ -851,6 +895,6 @@ function start(data) {
   bindFlags();
   route();
 }
-window.ELEM = {scoreQ, grade:grade_, exams, norm, blankRes, setGrade, get state() { return state; }};
+window.ELEM = {scoreQ, grade:grade_, exams, norm, blankRes, setGrade, enRuns, readQuestion, get state() { return state; }};
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
