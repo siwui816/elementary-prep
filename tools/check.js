@@ -1,0 +1,59 @@
+// 用法：node tools/check.js data/g4-math.js [更多檔案…]
+const fs = require('fs'), vm = require('vm');
+let bad = 0;
+for (const file of process.argv.slice(2)) {
+  const ctx = {window: {}}; vm.createContext(ctx);
+  for (const a of ['art/en-art.js','art/en-figs-g4.js','art/en-figs-g6.js']) { const pth = require('path').join(__dirname, '..', a); if (fs.existsSync(pth)) vm.runInContext(fs.readFileSync(pth, 'utf8'), ctx, {filename: pth}); }
+  try { vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, {filename: file}); }
+  catch (e) { console.log(`${file} 語法錯誤：${e.message}`); bad++; continue; }
+  const s = Object.values(ctx.window.BANK || {})[0];
+  if (!s) { console.log(`${file} 找不到 window.BANK`); bad++; continue; }
+  const err = [], warn = [], L = 'ABCD';
+  ['grade','id','name','book','scope','lessons','minutes','notes','questions'].forEach(k => { if (s[k] == null) err.push(`缺少欄位 ${k}`); });
+  const qs = s.questions || [];
+  let total = 0; const cnt = {}, pos = {}, singles = [], tfs = [];
+  qs.forEach((q, i) => {
+    const t = q.type || 'single', n = i + 1;
+    cnt[t] = (cnt[t] || 0) + 1;
+    if (typeof q.points !== 'number') err.push(`第 ${n} 題沒有 points`); else total += q.points;
+    if (!q.stem) err.push(`第 ${n} 題沒有 stem`);
+    if (!q.topic) warn.push(`第 ${n} 題沒有 topic`);
+    if (q.passage && !(s.passages || {})[q.passage]) err.push(`第 ${n} 題 passage ${q.passage} 不存在`);
+    if (t !== 'open' && !q.explain) warn.push(`第 ${n} 題沒有 explain`);
+    if (t === 'single') {
+      if (!Array.isArray(q.options) || q.options.length < 3 || q.options.length > 4) err.push(`第 ${n} 題要 3–4 個選項`);
+      else if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) err.push(`第 ${n} 題 answer 超出範圍`);
+      else if (new Set(q.options).size !== q.options.length) err.push(`第 ${n} 題有重複選項`);
+      pos[q.answer] = (pos[q.answer] || 0) + 1; singles.push([n, q.answer]);
+    } else if (t === 'tf') {
+      if (typeof q.answer !== 'boolean') err.push(`第 ${n} 題是非 answer 要是 true/false`);
+      tfs.push(q.answer);
+    } else if (t === 'fill' || t === 'calc') {
+      if (!Array.isArray(q.answer) || !q.answer.length || q.answer.some(a => typeof a !== 'string' || !a)) err.push(`第 ${n} 題 answer 要是非空字串陣列`);
+      if (q.blanks && q.blanks.length !== q.answer.length) err.push(`第 ${n} 題 blanks 數量不符`);
+      if (q.mustHave && q.mustHave.length !== q.answer.length) err.push(`第 ${n} 題 mustHave 數量不符`);
+    } else if (t === 'open') {
+      if (!Array.isArray(q.rubric) || !q.rubric.length) err.push(`第 ${n} 題沒有 rubric`);
+      if (!q.sample) err.push(`第 ${n} 題沒有 sample`);
+    } else err.push(`第 ${n} 題 type 不認得：${t}`);
+  });
+  if (Math.abs(total - 100) > 1e-9) err.push(`配分加總 ${total}，不是 100`);
+  // 正解位置規律
+  for (let k = 2; k < singles.length; k++) if (singles[k][1] === singles[k - 1][1] && singles[k][1] === singles[k - 2][1]) err.push(`選擇題第 ${singles[k - 2][0]}、${singles[k - 1][0]}、${singles[k][0]} 題連續 3 題都是 (${L[singles[k][1]]})`);
+  const perm = a => a.length === 4 && new Set(a).size === 4;
+  for (let off = 0; off < 4; off++) {
+    let run = 0;
+    for (let k = off; k + 4 <= singles.length; k += 4) { if (perm(singles.slice(k, k + 4).map(x => x[1]))) { run++; if (run >= 2) { err.push(`選擇題從第 ${singles[k - 4][0]} 題起連續兩組 4 題都是 ABCD 各一`); break; } } else run = 0; }
+  }
+  for (let k = 3; k < tfs.length; k++) if (tfs[k] === tfs[k - 1] && tfs[k] === tfs[k - 2] && tfs[k] === tfs[k - 3]) warn.push('是非題連續 4 題答案相同');
+  if (tfs.length >= 4 && tfs.every((v, k) => k === 0 || v !== tfs[k - 1])) err.push('是非題 ○✕ 完全交替');
+  (s.notes || []).forEach((n, i) => { if (!n.fig) warn.push(`重點卡 ${i + 1}（${n.topic}）沒有 fig`); });
+  const all = JSON.stringify(s).replace(/<svg[^>]*role=\\?'img\\?'.*?<\/svg>/g, ''); // art/ 插圖庫的物件固定色不算
+  const hex = all.match(/(fill|stroke|color)\s*[:=]\s*['\\"]*#[0-9a-fA-F]{3,6}/g); if (hex) warn.push(`寫死色碼 ${hex.length} 處，例如 ${hex[0]}`);
+  if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(all.replace(/[○✕✓]/g, ''))) warn.push('有 emoji');
+  console.log(`== ${file}：${s.name} ${qs.length} 題，總分 ${total}，${s.minutes} 分鐘；題型 ${JSON.stringify(cnt)}；選擇正解 ${Object.keys(pos).sort().map(k => `${L[k]}=${pos[k]}`).join(' ')}；是非 ○${tfs.filter(Boolean).length}✕${tfs.filter(x => !x).length}；重點卡 ${(s.notes || []).length}`);
+  warn.forEach(w => console.log('  警告：' + w));
+  err.forEach(e => console.log('  錯誤：' + e));
+  if (err.length) bad++;
+}
+process.exit(bad ? 1 : 0);
