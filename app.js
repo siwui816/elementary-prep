@@ -24,6 +24,7 @@ function useGrade(g) {
   root.grade = grade;
   state = ((root.by ||= {})[grade] ||= {});
   document.documentElement.dataset.grade = grade;
+  backfill();
   const sel = document.getElementById('gradeSel'); if (sel) sel.value = grade;
 }
 const hasGrade = g => ORDER.some(id => BANK[`g${g}-${id}`]);
@@ -115,8 +116,105 @@ function streak() {
   return n;
 }
 
-/* ---------- 進度、弱點、錯題 ---------- */
+/* ---------- 成績紀錄與曲線 ---------- */
 const avail = () => ORDER.filter(id => subj(id));
+/* 交卷就記一筆；之後自己給分，會更新同一筆。重新作答會另外記新的一筆 */
+function recordScore(id, ex, st) {
+  const n = ex.qs.filter((q, i) => answered(q, i, st)).length;
+  if (!st.done || !n) return;                                   // 整份空白不記
+  const g = grade_(ex), list = (state._hist ||= []);
+  let h = st.hid && list.find(x => x.h === st.hid);
+  if (!h) {
+    if (st.hid) return;                                         // 這筆已經被刪掉，不再加回來
+    const t = st.t || Date.now();
+    st.hid = Math.max(t, ...list.map(x => x.h + 1));
+    list.push(h = {h:st.hid, t, id, k:ex.key});
+  }
+  Object.assign(h, {s:g.raw, m:g.max, p:g.pending, n, q:ex.qs.length, f:!st.timed});
+}
+/* 這個功能上線前就交卷的，也補記一筆 */
+function backfill() { avail().forEach(id => exams(id).forEach(ex => { const st = state[ex.key]; if (st?.done && !st.hid) recordScore(id, ex, st); })); }
+const histOf = id => (state._hist || []).filter(x => x.id === id).sort((a, b) => a.t - b.t || a.h - b.h).map((x, i) => ({...x, no:i + 1, v:r1(x.s / (x.m || 100) * 100)}));
+const ARROW = {up:'<path d="M12 19V5 M6 11l6-6 6 6"/>', down:'<path d="M12 5v14 M6 13l6 6 6-6"/>', flat:'<path d="M5 12h14"/>'};
+/* 進步還是退步：看最近 5 次的整體走向（最小平方法的斜率），只有 2 次就直接比。還沒給完分的不算 */
+function trend(list) {
+  const ok = list.filter(x => !x.p), last = ok[ok.length - 1], prev = ok[ok.length - 2];
+  if (!last || list[list.length - 1].p) return {k:'none', t:'', d:null, msg:list.length ? '最近一次還有題目要自己給分，給完分才會比較進步還是退步。' : ''};
+  if (!prev) return {k:'none', t:'', d:null, last, msg:'再考一次，就能看出進步還是退步。'};
+  const w = ok.slice(-5), n = w.length, mx = (n - 1) / 2, my = w.reduce((s, x) => s + x.v, 0) / n;
+  const slope = w.reduce((s, x, i) => s + (i - mx) * (x.v - my), 0) / w.reduce((s, x, i) => s + (i - mx) ** 2, 0);
+  const d = r1(last.v - prev.v), lim = n === 2 ? 3 : 2, k = slope >= lim ? 'up' : slope <= -lim ? 'down' : 'flat';
+  const step = d > 0 ? `比上一次多 ${d} 分` : d < 0 ? `比上一次少 ${-d} 分` : '和上一次同分';
+  const scope = n === 2 ? '' : `看最近 ${n} 次，`;
+  return {k, d, last, t:{up:'越來越好', down:'往下掉了', flat:'差不多'}[k],
+    msg:`${step}。` + {up:`${scope}分數往上走，繼續保持！`, down:`${scope}分數往下走，先訂正錯題、再看重點整理。`, flat:`${scope}分數很穩定。`}[k]};
+}
+const tbadge = t => t.t ? `<span class="gtrend ${t.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ARROW[t.k]}</svg>${t.t}</span>` : '';
+const md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const CHARTMAX = 10;
+function scoreChart(id, all) {
+  const list = all.slice(-CHARTMAX), W = 340, H = 196, l = 34, rt = 22, tp = 22, b = 40, n = list.length;
+  const X = i => n === 1 ? (l + W - rt) / 2 : l + 12 + i * (W - l - rt - 12) / (n - 1), Y = v => tp + (100 - v) * (H - tp - b) / 100;
+  const P = list.map((x, i) => [X(i), Y(x.v)]), step = n > 1 ? P[1][0] - P[0][0] : W - l - rt;
+  const lab = i => { const up = P[i][1] - 10 > 12; return `<text class="cv" x="${P[i][0]}" y="${up ? P[i][1] - 10 : P[i][1] + 20}" text-anchor="middle">${list[i].v}</text>`; };
+  return `<div class="chart" data-s="${id}"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${NAMES[id]}成績曲線，共 ${all.length} 次，最近一次 ${list[n - 1].v} 分">
+    ${[0, 20, 40, 60, 80, 100].map(v => `<line class="gr" x1="${l}" x2="${W - rt + 10}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l - 7}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+    <line class="cross" y1="${tp}" y2="${H - b}" x1="0" x2="0"/>
+    ${n > 1 ? `<polyline class="ln" points="${P.map(p => p.map(r1).join(',')).join(' ')}"/>` : ''}
+    ${list.map((x, i) => `<circle class="pt ${x.p ? 'pend' : ''}" cx="${P[i][0]}" cy="${P[i][1]}" r="5"/>`).join('')}
+    ${n > 1 ? lab(0) : ''}${lab(n - 1)}
+    ${list.map((x, i) => `<text class="ax" x="${P[i][0]}" y="${H - b + 18}" text-anchor="middle">${x.no}</text>`).join('')}
+    <text class="ax" x="${(l + W - rt) / 2}" y="${H - 4}" text-anchor="middle">第幾次考試</text>
+    ${list.map((x, i) => `<rect class="hit" x="${P[i][0] - step / 2}" y="${tp - 10}" width="${step}" height="${H - tp - b + 34}" tabindex="0" role="img" data-x="${P[i][0] / W * 100}" data-y="${P[i][1] / H * 100}" data-v="${x.v} 分" data-d="第 ${x.no} 次・${md(x.t)}${x.p ? '・還沒給完分' : ''}" aria-label="第 ${x.no} 次，${md(x.t)}，${x.v} 分${x.p ? '，還沒給完分' : ''}"/>`).join('')}
+  </svg><div class="tip" hidden><b></b><span></span></div></div>`;
+}
+function bindCharts(el) {
+  el.querySelectorAll('.chart').forEach(c => {
+    const tip = c.querySelector('.tip'), cr = c.querySelector('.cross'), hits = [...c.querySelectorAll('.hit')], pts = c.querySelectorAll('.pt');
+    const off = () => { tip.hidden = true; cr.classList.remove('on'); pts.forEach(p => p.classList.remove('on')); };
+    hits.forEach((h, i) => {
+      const on = () => {
+        off(); tip.hidden = false; tip.querySelector('b').textContent = h.dataset.v; tip.querySelector('span').textContent = h.dataset.d;
+        const x = +h.dataset.x, y = +h.dataset.y; tip.style.left = x + '%'; tip.style.top = y + '%';
+        tip.style.transform = `translate(${x < 30 ? '-10%' : x > 70 ? '-90%' : '-50%'},${y < 45 ? '14px' : 'calc(-100% - 14px)'})`;
+        cr.setAttribute('x1', pts[i].getAttribute('cx')); cr.setAttribute('x2', pts[i].getAttribute('cx')); cr.classList.add('on'); pts[i].classList.add('on');
+      };
+      h.addEventListener('pointerenter', on); h.addEventListener('focus', on); h.addEventListener('click', on); h.addEventListener('blur', off);
+    });
+    c.addEventListener('pointerleave', off);
+  });
+}
+function scoresPage() {
+  const ids = avail(), all = ids.flatMap(id => histOf(id)).sort((a, b) => b.t - a.t || b.h - a.h);
+  const f = ids.includes(state._sf) ? state._sf : 'all', rows = all.filter(x => f === 'all' || x.id === f);
+  const card = id => {
+    const h = histOf(id), t = trend(h), last = h[h.length - 1];
+    if (!last) return `<div class="dcard gcard none" data-s="${id}"><h3>${NAMES[id]}</h3><p class="mute">還沒有成績。寫完一份模擬卷並交卷，就會出現在這裡。</p><p><a class="btn ghost" href="#${id}-exam">去寫模擬考</a></p></div>`;
+    return `<div class="dcard gcard" data-s="${id}"><div class="ghead"><h3>${NAMES[id]}</h3>${tbadge(t)}</div>
+      <p class="gnow"><b>${last.v}</b> 分<span class="small mute">最近一次（${md(last.t)}）・最高 ${Math.max(...h.map(x => x.v))} 分・考過 ${h.length} 次</span></p>
+      ${scoreChart(id, h)}${h.length > CHARTMAX ? `<p class="small mute">曲線畫最近 ${CHARTMAX} 次，全部成績在下面的表格。</p>` : ''}
+      <p class="gmsg">${t.msg}${t.k === 'down' ? ` <a href="#wrong" data-wf="${id}">去訂正</a>・<a href="#${id}-notes">看重點</a>` : ''}</p></div>`;
+  };
+  const two = x => String(x).padStart(2, '0'), dt = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+  app.innerHTML = `<section class="band shead"><div class="wrap"><h1>成績曲線</h1>
+    <p class="mute">${GRADES[grade]}每次模擬考交卷後，成績會自動記在這裡。線往上走是進步，往下走就要多複習。</p></div></section>
+  <section class="band"><div class="wrap">${!ids.length ? `<p>${GRADES[grade]}的題目還在準備中，所以還沒有成績。</p>` : `
+    <div class="ggrid">${ids.map(card).join('')}</div>
+    <p class="small mute gnote">同一份考卷重寫時，可能因為記得答案而分數變高，所以進步時也要確認自己真的懂。${all.some(x => x.p) ? '空心的點代表還有題目沒給分，分數之後會變。' : ''}</p>
+    <h2 style="margin-top:34px">每次的成績</h2>
+    ${all.length ? `<div class="chips"><button type="button" class="chip ${f === 'all' ? 'on' : ''}" data-sf="all" aria-pressed="${f === 'all'}">全部 ${all.length}</button>${ids.filter(id => histOf(id).length).map(id => `<button type="button" class="chip ${f === id ? 'on' : ''}" data-s="${id}" data-sf="${id}" aria-pressed="${f === id}">${NAMES[id]} ${histOf(id).length}</button>`).join('')}</div>
+    <div class="scroll"><table class="sched gtable"><thead><tr><th>日期</th><th>科目</th><th>次數</th><th>分數</th><th>和上次比</th><th>作答</th><th></th></tr></thead><tbody>
+      ${rows.map(x => { const h = histOf(x.id).filter(y => !y.p && y.no < x.no).pop(), d = h && !x.p ? r1(x.v - h.v) : null;
+        return `<tr><td>${dt(x.t)}</td><td><b>${NAMES[x.id]}</b></td><td>第 ${x.no} 次</td><td><b>${x.v}</b>${x.p ? `<br><span class="small mute">還有 ${x.p} 題沒給分</span>` : ''}</td><td>${d == null ? '－' : d > 0 ? `多 ${d} 分` : d < 0 ? `少 ${-d} 分` : '同分'}</td><td>${x.f ? '練習' : '限時'}・寫了 ${x.n}/${x.q} 題</td><td><button class="ghost gdel" data-del="${x.h}" aria-label="刪除${NAMES[x.id]}第 ${x.no} 次成績">刪除</button></td></tr>`; }).join('')}
+    </tbody></table></div>` : '<p class="mute">還沒有成績。</p>'}`}
+  </div></section>${foot()}`;
+  bindCharts(app);
+  app.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { state._sf = b.dataset.sf; save(); const y = scrollY; scoresPage(); scrollTo(0, y); });
+  app.querySelectorAll('[data-wf]').forEach(b => b.addEventListener('click', () => { state._wf = b.dataset.wf; save(); }));
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => ask('要刪除這一次的成績嗎？刪除後不能復原。', () => { state._hist = state._hist.filter(x => x.h !== +b.dataset.del); save(); const y = scrollY; scoresPage(); scrollTo(0, y); }));
+}
+
+/* ---------- 進度、弱點、錯題 ---------- */
 function subjStats(id) {
   const list = exams(id);
   let done = 0, best = null, prog = false;
@@ -249,7 +347,8 @@ function home() {
   const cards = ORDER.map(id => {
     if (!subj(id)) return `<span class="scard off" data-s="${id}"><b>${NAMES[id]}</b><small>準備中</small></span>`;
     const s = subjStats(id);
-    const status = s.prog && !s.done ? '寫到一半' : s.done ? `最高 ${s.best} 分` : '還沒開始';
+    const h = histOf(id), t = trend(h), last = h[h.length - 1];
+    const status = last ? `最近 ${last.v} 分${t.t ? `・${t.t}` : ''}` : s.prog && !s.done ? '寫到一半' : s.done ? `最高 ${s.best} 分` : '還沒開始';
     return `<a class="scard" data-s="${id}" href="#${id}"><b>${NAMES[id]}</b><small>${status}</small><span class="pbar"><i style="width:${s.done / Math.max(1, s.total) * 100}%"></i></span></a>`;
   }).join('');
   const lg = todayLog();
@@ -281,6 +380,7 @@ function home() {
     </div>
     <h2 class="dh2">${GRADES[grade]}・我的五科</h2>
     <div class="scards">${cards}</div>
+    <p class="glink"><a href="#scores">看每次考試的成績曲線 →</a></p>
     <div class="dgrid">
       <div class="dcard">
         <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16 M9 3v4 M15 3v4"/></svg>今日任務</h3>
@@ -306,7 +406,7 @@ function bindGrade(el) {
 function setGrade(g) {
   if (g === grade) return;
   useGrade(g); save();
-  if (location.hash && location.hash !== '#home' && !/^#(wrong|info|settings)/.test(location.hash)) location.hash = '#home'; else route();
+  if (location.hash && location.hash !== '#home' && !/^#(wrong|scores|info|settings)/.test(location.hash)) location.hash = '#home'; else route();
 }
 
 /* ---------- 考試資訊 ---------- */
@@ -560,13 +660,13 @@ function examView(s, box) {
     return sc >= pts(q) ? 'good' : sc > 0 ? 'part' : 'bad';
   };
   box.innerHTML = `${done ? '' : `<div class="exambar"><span class="timer" id="timer">${st.timed ? '' : '練習模式'}</span><span class="prog"><i id="prog"></i></span><span id="cnt" class="small mute"></span><button id="submit">交卷</button></div>`}
-  <section class="band"><div class="wrap">${chooser}${done ? resultHTML(ex, g) : ''}
+  <section class="band"><div class="wrap">${chooser}${done ? resultHTML(ex, g, s.id) : ''}
     <div class="examlayout"><div id="qs">${html}</div>
     <aside class="sheet" id="sheet"><div class="row sheethead"><h4>答案卡</h4><button class="ghost sheetclose" id="sheetClose" aria-label="關閉答案卡">關閉</button></div><div class="sheetgrid">${ex.qs.map((q, i) => `<button data-jump="${i}" class="${sheetCls(q, i)} t-${typ(q)}" aria-label="第 ${i + 1} 題（${TYPE[typ(q)]}）">${i + 1}</button>`).join('')}</div>
     <p class="small mute" style="margin:8px 0 0">${done ? '綠：全對　黃：部分對　紅：0 分　藍：要自己給分' : '點號碼可以跳到那一題'}</p>
     ${done ? `<button class="ghost" id="redo" style="width:100%;margin-top:8px">重新作答</button>` : ''}</aside></div>
   </div></section><button class="fab" id="sheetBtn">答案卡</button>`;
-  bindPick(box, s);
+  bindPick(box, s); bindCharts(box);
   box.querySelector('#sheetBtn').onclick = () => box.querySelector('#sheet').classList.toggle('open');
   const update = () => {
     const n = ex.qs.filter((q, i) => answered(q, i, st)).length;
@@ -591,13 +691,13 @@ function examView(s, box) {
     if (t.dataset.f != null) { const i = +t.dataset.f; (st.ans[i] = Array.isArray(st.ans[i]) ? st.ans[i] : [])[+t.dataset.b] = t.value; act(); mark(i); }
   });
   qs.addEventListener('change', e => {
-    if (e.target.dataset.os != null) { st.oscore[e.target.dataset.os] = +e.target.value; save(); const y = scrollY; examView(s, box); scrollTo(0, y); }
+    if (e.target.dataset.os != null) { st.oscore[e.target.dataset.os] = +e.target.value; recordScore(s.id, ex, st); save(); const y = scrollY; examView(s, box); scrollTo(0, y); }
   });
   box.querySelector('.sheet').addEventListener('click', e => {
     const j = e.target.closest('[data-jump]'); if (j) { box.querySelector('#sheet').classList.remove('open'); document.getElementById('q' + j.dataset.jump).scrollIntoView({behavior:'smooth'}); }
     if (e.target.id === 'sheetClose') box.querySelector('#sheet').classList.remove('open');
   });
-  const finish = () => { st.done = true; st.t = Date.now(); clearInterval(timerId); touch('exam'); examView(s, box); scrollTo(0, 0);
+  const finish = () => { st.done = true; st.t = Date.now(); clearInterval(timerId); recordScore(s.id, ex, st); touch('exam'); examView(s, box); scrollTo(0, 0);
     if (window.CHEER) { const g = grade_(ex); CHEER.pop(`${esc(s.name)}${esc(ex.title)}：${g.raw} 分${g.pending ? `（還有 ${g.pending} 題要自己給分）` : `，${badge(g.raw)}！`}`); } };
   const sub = box.querySelector('#submit');
   if (sub) sub.onclick = () => {
@@ -605,7 +705,7 @@ function examView(s, box) {
     ask(left ? `還有 ${left} 題沒寫，確定要交卷嗎？` : '全部都寫完了，確定交卷？', finish);
   };
   const redo = box.querySelector('#redo');
-  if (redo) redo.onclick = () => ask('要清除這份的作答紀錄、重新開始嗎？', () => { state[ex.key] = {ans:{}, open:{}, oscore:{}, end:null, done:false, timed:true}; save(); examView(s, box); });
+  if (redo) redo.onclick = () => ask('要重新作答嗎？這次寫的答案會清掉，成績會留在成績曲線裡。', () => { state[ex.key] = {ans:{}, open:{}, oscore:{}, end:null, done:false, timed:true}; save(); examView(s, box); });
   box.querySelectorAll('[data-wrongonly]').forEach(b => b.onclick = () => {
     const on = b.dataset.wrongonly === '1';
     box.querySelectorAll('#qs .q[data-ok="1"]').forEach(q => q.hidden = on);
@@ -690,7 +790,8 @@ function qHTML(q, i, st, done, fk) {
   </div>`;
 }
 
-function resultHTML(ex, g) {
+function resultHTML(ex, g, id) {
+  const h = histOf(id), t = trend(h);
   const per = Object.entries(g.per).map(([t, [r, n]]) => ({t, r:r1(r), n:r1(n), p:n ? r / n : 0})).sort((a, b) => a.p - b.p);
   const weak = per.filter(x => x.p < 0.7).slice(0, 3).map(x => x.t);
   return `<h2>成績單</h2>
@@ -699,6 +800,7 @@ function resultHTML(ex, g) {
     <div><small>全對的題目</small><b>${g.right}</b><small>共 ${g.total} 題</small></div>
     <div><small>先複習這裡</small><p style="font-size:19px;font-weight:700;margin:.3em 0 0">${weak.length ? weak.join('、') : '每個單元都有七成以上，太棒了！'}</p></div>
   </div>
+  ${h.length ? `<div class="gres noprint"><div class="ghead"><h3>${NAMES[id]}成績曲線</h3>${tbadge(t)}</div>${scoreChart(id, h)}<p class="gmsg">${t.msg} <a href="#scores">看全部成績</a></p></div>` : ''}
   <h3>各單元得分</h3>
   <div class="bars" style="margin-bottom:24px">${per.map(x => `<div class="bar"><span>${x.t}</span><span><i style="width:${Math.max(x.p * 100, 2)}%;${x.p < 0.7 ? '' : 'background:var(--ok)'}"></i></span><span>${x.r}/${x.n}</span></div>`).join('')}</div>
   <div class="row noprint" style="margin-bottom:10px"><button data-wrongonly="1">只看沒拿滿分的題目</button><button class="ghost" data-wrongonly="0">看全部詳解</button></div>`;
@@ -756,11 +858,12 @@ function route() {
   const h = (location.hash || '#home').slice(1);
   const [id, view] = h.split('-');
   delete document.body.dataset.s;
-  const navKey = ORDER.includes(id) ? id : h === 'home-cheer' ? 'settings' : ['wrong', 'info', 'settings'].includes(id) ? id : 'home';
+  const navKey = ORDER.includes(id) ? id : h === 'home-cheer' ? 'settings' : ['wrong', 'scores', 'info', 'settings'].includes(id) ? id : 'home';
   document.querySelectorAll('#nav a, #tools a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + navKey));
   document.querySelectorAll('#nav a[data-s]').forEach(a => a.classList.toggle('dim', !subj(a.dataset.s)));
   if (ORDER.includes(id)) subject(id, ['notes', 'exam', 'print'].includes(view) ? view : '');
   else if (id === 'wrong') wrongBook();
+  else if (id === 'scores') scoresPage();
   else if (id === 'info') info();
   else if (id === 'settings' || h === 'home-cheer') settingsPage();
   else home();
@@ -895,6 +998,6 @@ function start(data) {
   bindFlags();
   route();
 }
-window.ELEM = {scoreQ, grade:grade_, exams, norm, blankRes, setGrade, enRuns, readQuestion, get state() { return state; }};
+window.ELEM = {scoreQ, grade:grade_, exams, norm, blankRes, setGrade, enRuns, readQuestion, trend, histOf, get state() { return state; }};
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
