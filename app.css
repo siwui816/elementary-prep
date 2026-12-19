@@ -538,3 +538,15 @@ body[data-s] #app .nfig,body[data-s] #app .fig{--red:light-dark(#d32f4c,#ff6b81)
 .chip.on{border-color:var(--sc,var(--ink))}
 .gtable{margin-top:12px;min-width:640px}.gtable td{vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gdel{min-height:36px;padding:4px 12px;font-size:14px;border-width:1.5px}
+/* 選單元考 */
+.ubar{display:flex;gap:8px;margin:14px 0 10px}
+.ulist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.uitem{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;min-height:44px}
+.uitem:has(input:checked){border-color:var(--sc,var(--ink));background:var(--scsoft,var(--paper))}
+.uitem input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--sc,var(--ink))}
+.uitem span{display:flex;flex-direction:column;min-width:0}
+.uitem b{font-size:17px;line-height:1.45}
+.uitem small{font-size:14px}
+.ulinks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 0}
+.rsub{display:block;font-size:17px;font-weight:700;color:var(--mute);margin-top:4px}
+@media(max-width:560px){.ulist{grid-template-columns:1fr}}

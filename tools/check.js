@@ -6,14 +6,16 @@ for (const file of process.argv.slice(2)) {
   for (const a of ['art/en-art.js','art/en-figs-g4.js','art/en-figs-g6.js']) { const pth = require('path').join(__dirname, '..', a); if (fs.existsSync(pth)) vm.runInContext(fs.readFileSync(pth, 'utf8'), ctx, {filename: pth}); }
   try { vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, {filename: file}); }
   catch (e) { console.log(`${file} 語法錯誤：${e.message}`); bad++; continue; }
-  const set = (ctx.window.SETS || [])[0];           // data/sets/ 的第二份卷
-  let base = null;
-  if (set) { const b = `g${set.grade}-${set.subject}`; vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', 'data', b + '.js'), 'utf8'), ctx); base = ctx.window.BANK[b]; }
+  const units = ctx.window.UNITS;                   // data/units/ 的單元小考，一個檔有好幾份
+  for (const set of units || [(ctx.window.SETS || [])[0]]) {   // data/sets/ 的第二份卷
+  let base = null, pool = [];
+  if (set) { const b = `g${set.grade}-${set.subject}`; vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', 'data', b + '.js'), 'utf8'), ctx); base = ctx.window.BANK[b]; pool = base.questions.map((q, j) => [`第一份第 ${j + 1} 題`, q]);
+    if (units) { const c2 = {window: {}}; vm.createContext(c2); for (const a of ['art/en-art.js','art/en-figs-g4.js','art/en-figs-g6.js','data/sets/' + b + '-2.js']) vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', a), 'utf8'), c2); c2.window.SETS[0].questions.forEach((q, j) => pool.push([`第二份第 ${j + 1} 題`, q])); units.forEach(u => { if (u !== set && units.indexOf(u) < units.indexOf(set)) u.questions.forEach((q, j) => pool.push([`${u.key} 第 ${j + 1} 題`, q])); }); } }
   const s = set ? {...base, ...set, id: set.subject, notes: []} : Object.values(ctx.window.BANK || {})[0];
-  if (!s) { console.log(`${file} 找不到 window.BANK 或 window.SETS`); bad++; continue; }
+  if (!s) { console.log(`${file} 找不到 window.BANK、window.SETS 或 window.UNITS`); bad++; continue; }
   const err = [], warn = [], L = 'ABCD';
   if (set) {
-    ['grade', 'subject', 'key', 'title', 'scope', 'minutes', 'questions'].forEach(f => { if (set[f] == null) err.push(`缺少欄位 ${f}`); });
+    ['grade', 'subject', 'key', 'title', 'scope', 'minutes', 'questions', ...(units ? ['no'] : [])].forEach(f => { if (set[f] == null) err.push(`缺少欄位 ${f}`); });
     const plain = x => String(x || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/[\s，。、？！「」：；,.?!]/g, '');
     const grams = x => { const o = new Set(); for (let i = 0; i + 2 < x.length; i++) o.add(x.slice(i, i + 3)); return o; };
     const body = q => plain(q.stem) + (q.options || []).map(plain).sort().join('');
@@ -23,9 +25,9 @@ for (const file of process.argv.slice(2)) {
       per[q.topic] = (per[q.topic] || 0) + q.points;
       if (!topics.has(q.topic)) err.push(`第 ${i + 1} 題 topic「${q.topic}」第一份卷沒有`);
       const a = grams(body(q));
-      base.questions.forEach((b, j) => { const c = grams(body(b)); if (a.size < 6 || c.size < 6) { if (body(q) === body(b)) err.push(`第 ${i + 1} 題和第一份第 ${j + 1} 題相同`); return; } let n = 0; a.forEach(x => c.has(x) && n++); const sim = n / Math.min(a.size, c.size); if (sim > 0.6) warn.push(`第 ${i + 1} 題和第一份第 ${j + 1} 題有 ${Math.round(sim * 100)}% 相似，請確認不是重複`); });
+      pool.forEach(([nm, b]) => { const c = grams(body(b)); if (a.size < 6 || c.size < 6) { if (body(q) === body(b)) err.push(`第 ${i + 1} 題和${nm}相同`); return; } let n = 0; a.forEach(x => c.has(x) && n++); const sim = n / Math.min(a.size, c.size); if (sim > 0.6) warn.push(`第 ${i + 1} 題和${nm}有 ${Math.round(sim * 100)}% 相似，請確認不是重複`); });
     });
-    const gap = [...topics].filter(t => Math.abs((per[t] || 0) - per0[t]) > 6); if (gap.length) warn.push('和第一份配分差超過 6 分的 topic：' + gap.map(t => `${t} ${per0[t]}→${per[t] || 0}`).join('、'));
+    const gap = units ? [] : [...topics].filter(t => Math.abs((per[t] || 0) - per0[t]) > 6); if (gap.length) warn.push('和第一份配分差超過 6 分的 topic：' + gap.map(t => `${t} ${per0[t]}→${per[t] || 0}`).join('、'));
   }
   ['grade','id','name','book','scope','lessons','minutes','notes','questions'].forEach(k => { if (s[k] == null) err.push(`缺少欄位 ${k}`); });
   const qs = s.questions || [];
@@ -76,6 +78,8 @@ for (const file of process.argv.slice(2)) {
     if (/改錯字/.test(sec?.t || '') && !/<u>/.test(q.stem)) err.push(`第 ${n} 題改錯字沒有畫線`);
     if (/(^|[^加])上圖(?!片)/.test(st)) err.push(`第 ${n} 題寫「上圖」，但圖在題目下面`);
     if (/(下圖|看圖|長條圖回答|折線圖回答|picture)/.test(st) && !q.fig) err.push(`第 ${n} 題提到圖，但沒有 fig`);
+    if (units && (t === 'open' || /第 ?\d+ ?題/.test(st))) err.push(`第 ${n} 題：單元小考不出問答題，題幹也不可以寫題號`);
+    if (units && q.unit && q.answer.length > 1) err.push(`第 ${n} 題多格題不要放 unit`);
     if (/承上題/.test(st)) err.push(`第 ${n} 題「承上題」在錯題本會看不懂`);
     if (s.id === 'english' && t === 'fill' && /[A-Za-z] _|[a-z] <span class='blank'/.test(q.stem) && /拼字/.test(sec?.t || '') && !q.say) err.push(`第 ${n} 題拼字題沒有 say（發音）`);
   });
@@ -85,9 +89,10 @@ for (const file of process.argv.slice(2)) {
   const all = JSON.stringify(s).replace(/<svg[^>]*role=\\?'img\\?'.*?<\/svg>/g, ''); // art/ 插圖庫的物件固定色不算
   const hex = all.match(/(fill|stroke|color)\s*[:=]\s*['\\"]*#[0-9a-fA-F]{3,6}/g); if (hex) warn.push(`寫死色碼 ${hex.length} 處，例如 ${hex[0]}`);
   if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(all.replace(/[○✕✓]/g, ''))) warn.push('有 emoji');
-  console.log(`== ${file}：${s.name} ${qs.length} 題，總分 ${total}，${s.minutes} 分鐘；題型 ${JSON.stringify(cnt)}；選擇正解 ${Object.keys(pos).sort().map(k => `${L[k]}=${pos[k]}`).join(' ')}；是非 ○${tfs.filter(Boolean).length}✕${tfs.filter(x => !x).length}；重點卡 ${(s.notes || []).length}`);
+  console.log(`== ${file}${units ? ' ' + set.key + ' ' + set.no + ' ' + set.title : ''}：${s.name} ${qs.length} 題，總分 ${total}，${s.minutes} 分鐘；題型 ${JSON.stringify(cnt)}；選擇正解 ${Object.keys(pos).sort().map(k => `${L[k]}=${pos[k]}`).join(' ')}；是非 ○${tfs.filter(Boolean).length}✕${tfs.filter(x => !x).length}；重點卡 ${(s.notes || []).length}`);
   warn.forEach(w => console.log('  警告：' + w));
   err.forEach(e => console.log('  錯誤：' + e));
   if (err.length) bad++;
+  }
 }
 process.exit(bad ? 1 : 0);
