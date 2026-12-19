@@ -6,9 +6,27 @@ for (const file of process.argv.slice(2)) {
   for (const a of ['art/en-art.js','art/en-figs-g4.js','art/en-figs-g6.js']) { const pth = require('path').join(__dirname, '..', a); if (fs.existsSync(pth)) vm.runInContext(fs.readFileSync(pth, 'utf8'), ctx, {filename: pth}); }
   try { vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, {filename: file}); }
   catch (e) { console.log(`${file} 語法錯誤：${e.message}`); bad++; continue; }
-  const s = Object.values(ctx.window.BANK || {})[0];
-  if (!s) { console.log(`${file} 找不到 window.BANK`); bad++; continue; }
+  const set = (ctx.window.SETS || [])[0];           // data/sets/ 的第二份卷
+  let base = null;
+  if (set) { const b = `g${set.grade}-${set.subject}`; vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', 'data', b + '.js'), 'utf8'), ctx); base = ctx.window.BANK[b]; }
+  const s = set ? {...base, ...set, id: set.subject, notes: []} : Object.values(ctx.window.BANK || {})[0];
+  if (!s) { console.log(`${file} 找不到 window.BANK 或 window.SETS`); bad++; continue; }
   const err = [], warn = [], L = 'ABCD';
+  if (set) {
+    ['grade', 'subject', 'key', 'title', 'scope', 'minutes', 'questions'].forEach(f => { if (set[f] == null) err.push(`缺少欄位 ${f}`); });
+    const plain = x => String(x || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/[\s，。、？！「」：；,.?!]/g, '');
+    const grams = x => { const o = new Set(); for (let i = 0; i + 2 < x.length; i++) o.add(x.slice(i, i + 3)); return o; };
+    const body = q => plain(q.stem) + (q.options || []).map(plain).sort().join('');
+    const topics = new Set(base.questions.map(q => q.topic)), per = {}, per0 = {};
+    base.questions.forEach(q => per0[q.topic] = (per0[q.topic] || 0) + q.points);
+    set.questions.forEach((q, i) => {
+      per[q.topic] = (per[q.topic] || 0) + q.points;
+      if (!topics.has(q.topic)) err.push(`第 ${i + 1} 題 topic「${q.topic}」第一份卷沒有`);
+      const a = grams(body(q));
+      base.questions.forEach((b, j) => { const c = grams(body(b)); if (a.size < 6 || c.size < 6) { if (body(q) === body(b)) err.push(`第 ${i + 1} 題和第一份第 ${j + 1} 題相同`); return; } let n = 0; a.forEach(x => c.has(x) && n++); const sim = n / Math.min(a.size, c.size); if (sim > 0.6) warn.push(`第 ${i + 1} 題和第一份第 ${j + 1} 題有 ${Math.round(sim * 100)}% 相似，請確認不是重複`); });
+    });
+    const gap = [...topics].filter(t => Math.abs((per[t] || 0) - per0[t]) > 6); if (gap.length) warn.push('和第一份配分差超過 6 分的 topic：' + gap.map(t => `${t} ${per0[t]}→${per[t] || 0}`).join('、'));
+  }
   ['grade','id','name','book','scope','lessons','minutes','notes','questions'].forEach(k => { if (s[k] == null) err.push(`缺少欄位 ${k}`); });
   const qs = s.questions || [];
   let total = 0; const cnt = {}, pos = {}, singles = [], tfs = [];
@@ -35,6 +53,7 @@ for (const file of process.argv.slice(2)) {
     } else if (t === 'open') {
       if (!Array.isArray(q.rubric) || !q.rubric.length) err.push(`第 ${n} 題沒有 rubric`);
       if (!q.sample) err.push(`第 ${n} 題沒有 sample`);
+      if ((q.step || 1) % 1 === 0 && /\d\.5 ?分/.test((q.rubric || []).join())) err.push(`第 ${n} 題評分標準有 0.5 分，step 要設 0.5`);
     } else err.push(`第 ${n} 題 type 不認得：${t}`);
   });
   if (Math.abs(total - 100) > 1e-9) err.push(`配分加總 ${total}，不是 100`);
@@ -60,6 +79,7 @@ for (const file of process.argv.slice(2)) {
     if (/承上題/.test(st)) err.push(`第 ${n} 題「承上題」在錯題本會看不懂`);
     if (s.id === 'english' && t === 'fill' && /[A-Za-z] _|[a-z] <span class='blank'/.test(q.stem) && /拼字/.test(sec?.t || '') && !q.say) err.push(`第 ${n} 題拼字題沒有 say（發音）`);
   });
+  const dup = JSON.stringify(s).match(/[.?!]。/g); if (dup) err.push(`有 ${dup.length} 處標點重疊「${dup[0]}」`);
   secs.forEach(x => { const m = x.t.match(/共 ?(\d+) ?分/); if (m && +m[1] !== x.sum) err.push(`「${x.t}」實際是 ${x.sum} 分`); });
   (s.notes || []).forEach((n, i) => { if (!n.fig) warn.push(`重點卡 ${i + 1}（${n.topic}）沒有 fig`); });
   const all = JSON.stringify(s).replace(/<svg[^>]*role=\\?'img\\?'.*?<\/svg>/g, ''); // art/ 插圖庫的物件固定色不算
