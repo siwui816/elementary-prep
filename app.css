@@ -550,3 +550,7 @@ body[data-s] #app .nfig,body[data-s] #app .fig{--red:light-dark(#d32f4c,#ff6b81)
 .ulinks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 0}
 .rsub{display:block;font-size:17px;font-weight:700;color:var(--mute);margin-top:4px}
 @media(max-width:560px){.ulist{grid-template-columns:1fr}}
+
+/* 有新版本的提示 */
+.newver{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:var(--yellowsoft);color:var(--ink);border-bottom:2px solid var(--line)}
+@media print{.newver{display:none!important}}

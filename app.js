@@ -1085,6 +1085,28 @@ function start(data) {
   bindFlags();
   route();
 }
+/* ---------- 自動更新：瀏覽器可能沿用暫存的舊首頁，發現新版就換成新版 ---------- */
+const verOf = t => (String(t).match(/app\.js\?v=(\d+)/) || [])[1] || '';
+const myVer = verOf([...document.scripts].map(x => x.src).join(' '));
+let verAt = 0;
+async function checkNew(first) {
+  if (!myVer || !/^http/.test(location.protocol) || Date.now() - verAt < 60000) return;
+  verAt = Date.now();
+  try {
+    const r = await fetch(location.pathname + location.search, {cache:'reload'});   // 順便把暫存的首頁換新
+    const v = r.ok ? verOf(await r.text()) : '';
+    if (!v || +v <= +myVer || document.querySelector('.newver')) return;
+    let tried = null; try { tried = sessionStorage.getItem('kc-elem-ver'); sessionStorage.setItem('kc-elem-ver', v); } catch (e) { tried = v; }
+    if (first && tried !== v) { location.reload(); return; }                        // 剛打開就換新版；同一版只自動試一次
+    const b = document.createElement('div'); b.className = 'newver'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>網站有新版本，作答紀錄會保留。</span><button type="button">更新</button>';
+    b.querySelector('button').onclick = () => location.reload();
+    document.body.prepend(b);
+  } catch (e) {}
+}
+checkNew(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(false); });
+
 window.ELEM = {scoreQ, grade:grade_, exams, papers, units, unitExam, norm, blankRes, setGrade, enRuns, readQuestion, trend, histOf, get state() { return state; }};
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
