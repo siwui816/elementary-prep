@@ -5,7 +5,7 @@ const NAMES = {chinese:'國語',math:'數學',science:'自然',social:'社會',e
 const GRADES = {4:'四年級', 5:'五年級', 6:'六年級'};
 const KEY = 'kc-elem-v1';
 const L = 'ABCD';
-const TYPE = {tf:'是非', single:'選擇', fill:'填充', calc:'計算', open:'問答'};
+const TYPE = {tf:'是非', single:'選擇', fill:'填充', calc:'計算', open:'問答', code:'填代號'};
 const app = document.getElementById('app');
 let root = {}, state = {}, grade = 4;
 let timerId = null;
@@ -96,9 +96,22 @@ function fillRes(q, vals) {
   const a = Array.isArray(vals) ? vals : [];
   return q.answer.map((_, j) => q.mustHave && norm(a[j]) && a.slice(0, j).some(v => norm(v).replace('拼命', '拚命') === norm(a[j]).replace('拼命', '拚命')) ? 'no' : blankRes(q, j, a[j]));
 }
+/* 填代號題：看圖或選項，填甲、乙、丙、丁。was 是這題以前當填充題時的答案，舊紀錄照舊答案算 */
+const MARKS = [...'甲乙丙丁戊己庚辛'];
+const marksOf = q => q.marks ? [...q.marks] : MARKS.slice(0, (q.bank || []).length);
+const isCode = (q, v) => !!v && [...v].every(c => marksOf(q).includes(c));
+const codeOk = (q, j, v) => v === q.answer[j] || (!!v && !isCode(q, v) && !!q.was && q.was[j] != null && okList(q.was[j]).includes(norm(v)));
+const bankHTML = q => q.bank ? `<div class="bank ${/<svg/.test(q.bank.join('')) ? 'pics' : q.wide ? 'wide' : ''}">${q.bank.map((o, k) => `<div><b class="mk">${marksOf(q)[k]}</b><span>${/<svg/.test(o) ? figHTML(o) : o}</span></div>`).join('')}</div>` : '';
+const codeLabel = (q, j) => (q.blanks || [])[j] || (q.answer.length > 1 ? `第 ${j + 1} 格` : '答');
+/* vals：學生填的；res：交卷後每格對錯（沒交卷傳 null）；at(j) 產生按鈕的 data 屬性 */
+const codeHTML = (q, vals, res, at) => `${bankHTML(q)}<div class="codes">${q.answer.map((_, j) => { const v = (Array.isArray(vals) && vals[j]) || '';
+  return `<div class="code ${res ? (res[j] ? 'right' : 'wrong') : ''}"><span class="clab">${esc(codeLabel(q, j))}${q.multi ? '<small class="mute">（可以選好幾個）</small>' : ''}</span><span class="cbtns" role="group" aria-label="${esc(codeLabel(q, j))}">${marksOf(q).map(c => `<button type="button" class="cb ${v.includes(c) && isCode(q, v) ? 'sel' : ''}" ${at(j)} data-c="${c}" aria-pressed="${v.includes(c) && isCode(q, v)}" ${res ? 'disabled' : ''}>${c}</button>`).join('')}</span></div>`; }).join('')}</div>`;
+/* 按一下代號：單選換掉，複選加上或拿掉，再按一次取消 */
+const codeTap = (q, v, c) => { v = isCode(q, v) ? v : ''; if (!q.multi) return v === c ? '' : c; const set = new Set(v); set.has(c) ? set.delete(c) : set.add(c); return marksOf(q).filter(x => set.has(x)).join(''); };
 function answered(q, i, st) {
   const a = st.ans[i];
   switch (typ(q)) {
+    case 'code': return Array.isArray(a) && a.some(x => x) || (st.done && !!q.was && st.oscore[i] != null);
     case 'fill': case 'calc': return Array.isArray(a) && a.some(x => norm(x));
     case 'open': return !!(st.open[i] || '').trim();
     default: return a != null;
@@ -116,6 +129,7 @@ function scoreQ(q, i, st) {
       return r1(P * res.filter(r => r === 'ok').length / q.answer.length);
     }
     case 'open': return st.oscore[i] == null ? null : Math.min(P, +st.oscore[i]);
+    case 'code': return Array.isArray(a) ? r1(P * q.answer.filter((_, j) => codeOk(q, j, a[j])).length / q.answer.length) : q.was && st.oscore[i] != null ? Math.min(P, +st.oscore[i]) : 0;
     default: return a === q.answer ? P : 0;
   }
 }
@@ -238,7 +252,7 @@ function scoresPage() {
     <p class="mute">${GRADES[grade]}每次模擬考交卷後，成績會自動記在這裡。線往上走是進步，往下走就要多複習。</p></div></section>
   <section class="band"><div class="wrap">${!ids.length ? `<p>${GRADES[grade]}的題目還在準備中，所以還沒有成績。</p>` : `
     <div class="ggrid">${ids.map(card).join('')}</div>
-    <p class="small mute gnote">同一份考卷重寫時，可能因為記得答案而分數變高。每科有兩份卷，換著寫，曲線會更準。單元小考範圍小、題目少，分數和整份模擬卷不能直接比，請看考的是哪一份。${all.some(x => x.p) ? '空心的點代表還有題目沒給分，分數之後會變。' : ''}</p>
+    <p class="small mute gnote">同一份考卷重寫時，可能因為記得答案而分數變高。每科有好幾份卷，換著寫，曲線會更準。單元小考範圍小、題目少，分數和整份模擬卷不能直接比，請看考的是哪一份。${all.some(x => x.p) ? '空心的點代表還有題目沒給分，分數之後會變。' : ''}</p>
     <h2 style="margin-top:34px">每次的成績</h2>
     ${all.length ? `<div class="chips"><button type="button" class="chip ${f === 'all' ? 'on' : ''}" data-sf="all" aria-pressed="${f === 'all'}">全部 ${all.length}</button>${ids.filter(id => histOf(id).length).map(id => `<button type="button" class="chip ${f === id ? 'on' : ''}" data-s="${id}" data-sf="${id}" aria-pressed="${f === id}">${NAMES[id]} ${histOf(id).length}</button>`).join('')}</div>
     <div class="scroll"><table class="sched gtable"><thead><tr><th>日期</th><th>科目</th><th>次數</th><th>分數</th><th>和上次比</th><th>作答</th><th></th></tr></thead><tbody>
@@ -500,6 +514,7 @@ function wrongBook() {
         const t = typ(x.q);
         const ctrl = t === 'single' ? `<div class="opts" style="margin-left:0">${x.q.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="bub">${L[k]}</span><span>${o}</span></button>`).join('')}</div>`
           : t === 'tf' ? `<div class="opts tfo" style="margin-left:0">${['○ 對', '✕ 錯'].map((o, k) => `<button class="opt" data-k="${k}"><span>${o}</span></button>`).join('')}</div>`
+          : t === 'code' ? codeHTML(x.q, [], null, j => `data-cb="${j}"`) + '<button class="ccheck">對答案</button>'
           : `<div class="fills" style="margin-left:0">${x.q.answer.map((_, j) => `<label class="fill"><span>${esc((x.q.blanks || [])[j] || (x.q.answer.length > 1 ? `第 ${j + 1} 格` : '答'))}</span><input data-wb="${j}" autocomplete="off"></label>`).join('')}${x.q.unit && x.q.answer.length < 2 ? `<span class="mute">${x.q.unit}</span>` : ''}<button class="wcheck">對答案</button></div>`;
         return `<article class="wq" data-s="${x.id}" data-k="${x.k}"${x.q.say != null ? ` data-say="${esc(x.q.say)}"` : ''}>
           <p class="wmeta"><span class="tag2">${NAMES[x.id]}</span>${esc(x.ex.title)}・第 ${x.i + 1} 題・${esc(x.q.topic || '')}${x.fixed ? '<span class="fixed">已訂正</span>' : ''}</p>
@@ -530,6 +545,18 @@ function wrongBook() {
       const right = t === 'tf' ? (x.q.answer ? 0 : 1) : x.q.answer, ok = k === right;
       card.querySelectorAll('.opt').forEach(o => { const kk = +o.dataset.k; o.classList.toggle('right', kk === right); o.classList.toggle('wrong', kk === k && !ok); o.tabIndex = -1; });
       resolve(card, x, ok); return;
+    }
+    const cb = e.target.closest('.cb');
+    if (cb) {
+      const row = cb.closest('.cbtns'), v = codeTap(x.q, [...row.querySelectorAll('.cb.sel')].map(y => y.dataset.c).join(''), cb.dataset.c);
+      row.querySelectorAll('.cb').forEach(y => { const on = v.includes(y.dataset.c); y.classList.toggle('sel', on); y.setAttribute('aria-pressed', on); }); return;
+    }
+    if (e.target.closest('.ccheck')) {
+      const rows = [...card.querySelectorAll('.code')], vals = rows.map(r => [...r.querySelectorAll('.cb.sel')].map(y => y.dataset.c).join(''));
+      if (vals.some(v => !v)) return;
+      const res = x.q.answer.map((c, j) => c === vals[j]);
+      rows.forEach((r, j) => { r.classList.add(res[j] ? 'right' : 'wrong'); r.querySelectorAll('.cb').forEach(y => y.disabled = true); });
+      resolve(card, x, res.every(Boolean)); return;
     }
     if (e.target.closest('.wcheck')) {
       const vals = [...card.querySelectorAll('[data-wb]')].map(inp => inp.value);
@@ -674,6 +701,7 @@ function examView(s, box) {
         ${has('tf') ? '<li><b>是非題</b>：對的按 ○，錯的按 ✕。</li>' : ''}
         ${has('single') ? '<li><b>選擇題</b>：點你覺得對的選項，再點別的可以改。</li>' : ''}
         ${has('fill') ? '<li><b>填充題</b>：在框框裡打答案。國字要寫正確的字，數字可以用半形或全形。</li>' : ''}
+        ${has('code') ? '<li><b>填代號題</b>：先看圖或選項，再按甲、乙、丙、丁等代號，不用自己打字。再按一次可以取消。</li>' : ''}
         ${has('calc') ? '<li><b>計算題</b>：算式寫在「算式」框（電腦不改），答案打在「答」的框框裡。</li>' : ''}
         ${has('open') ? '<li><b>問答題</b>：寫完整的句子。交卷後看參考答案自己給分。</li>' : ''}
         <li>右邊（手機在最下面）是答案卡，可以看哪些還沒寫，點號碼就跳過去。</li>
@@ -722,6 +750,13 @@ function examView(s, box) {
   update();
   const qs = box.querySelector('#qs');
   qs.addEventListener('click', e => {
+    const cb = e.target.closest('.cb');
+    if (cb && !done) {
+      const i = +cb.dataset.cq, j = +cb.dataset.cb, arr = st.ans[i] = Array.isArray(st.ans[i]) ? st.ans[i] : [];
+      const v = arr[j] = codeTap(ex.qs[i], arr[j], cb.dataset.c);
+      cb.parentElement.querySelectorAll('.cb').forEach(y => { const on = v.includes(y.dataset.c); y.classList.toggle('sel', on); y.setAttribute('aria-pressed', on); });
+      act(); mark(i); return;
+    }
     const b = e.target.closest('.opt');
     if (!b || done) return;
     const i = +b.dataset.q, k = +b.dataset.k;
@@ -808,6 +843,7 @@ function bindPick(box, s) {
 const ansText = q => {
   switch (typ(q)) {
     case 'tf': return q.answer ? '○' : '✕';
+    case 'code': return q.answer.length > 1 ? q.answer.map((c, j) => `${esc(codeLabel(q, j))}：${c}`).join('；') : q.answer[0];
     case 'fill': case 'calc': return q.answer.map(a => String(a).split('|')[0]).join('；') + (q.unit ? ' ' + q.unit : '');
     case 'open': return '看參考答案';
     default: return `(${L[q.answer]})`;
@@ -817,7 +853,7 @@ const yourText = (q, i, st) => {
   const a = st?.ans?.[i];
   switch (typ(q)) {
     case 'tf': return a == null ? '沒作答' : a === 0 ? '○' : '✕';
-    case 'fill': case 'calc': return Array.isArray(a) && a.some(x => norm(x)) ? q.answer.map((_, j) => esc(a[j] || '空白')).join('；') : '沒作答';
+    case 'fill': case 'calc': case 'code': return Array.isArray(a) && a.some(x => norm(x)) ? q.answer.map((_, j) => esc(a[j] || '空白')).join('；') : '沒作答';
     default: return a == null ? '沒作答' : `(${L[a]})`;
   }
 };
@@ -836,6 +872,8 @@ function qHTML(q, i, st, done, fk) {
       const cls = [a === k ? 'sel' : '', done && k === right ? 'right' : '', done && a === k && k !== right ? 'wrong' : ''].join(' ');
       return `<button class="opt ${cls}" data-q="${i}" data-k="${k}" aria-pressed="${a === k}" ${done ? 'tabindex="-1"' : ''}>${t === 'tf' ? '' : `<span class="bub">${L[k]}</span>`}<span>${o}</span></button>`;
     }).join('')}</div>`;
+  } else if (t === 'code') {
+    body = codeHTML(q, a, done ? q.answer.map((_, j) => codeOk(q, j, Array.isArray(a) ? a[j] : '')) : null, j => `data-cq="${i}" data-cb="${j}"`);
   } else if (t === 'fill' || t === 'calc') {
     const labels = q.blanks || q.answer.map((_, j) => q.answer.length > 1 ? `第 ${j + 1} 格` : '答');
     const res = done ? fillRes(q, a) : [];
@@ -909,6 +947,7 @@ function paper(s, box) {
     let b = '';
     if (t === 'single') b = `<div class="opts ${q.wide ? 'wide' : ''}">${q.options.map((o, k) => `<div class="opt"><span class="bub">${L[k]}</span><span>${o}</span></div>`).join('')}</div>`;
     else if (t === 'fill') b = `<div class="fills">${q.answer.map((_, j) => `<span class="pbox">${esc((q.blanks || [])[j] || (q.answer.length > 1 ? `(${j + 1})` : ''))}＿＿＿＿＿＿</span>`).join('')}${q.unit && q.answer.length < 2 ? q.unit : ''}</div>`;
+    else if (t === 'code') b = `${bankHTML(q)}<div class="fills">${q.answer.map((_, j) => `<span class="pbox">${esc(q.answer.length > 1 || q.blanks ? codeLabel(q, j) : '答')}（　　　）</span>`).join('')}</div>`;
     else if (t === 'calc') b = `<div class="workbox"></div><div class="fills"><span class="pbox">答：＿＿＿＿＿＿＿＿${q.unit || ''}</span></div>`;
     else if (t === 'open') b = '<div class="lines"></div>';
     const pre = t === 'tf' || t === 'single' ? '<span class="pparen">（　　）</span>' : '';
@@ -970,7 +1009,7 @@ function enRuns(s, lone) {
     let t = s.slice(st, en);
     const num = t.match(/^([a-z]+(?:teen|ty))( \d+)$/i); if (num) { en -= num[2].length; t = num[1]; }   // fifty 50 → 只念一次
     const words = t.match(/[A-Za-z]+/g) || [];
-    const ok = words.some(w => w.length > 1 && /[aeiouy]/i.test(w)) ? !EN_FRAG.test(t) : lone && /^(a|I)$/.test(t);
+    const ok = words.some(w => w.length > 1 && /[aeiouy]/i.test(w)) ? !EN_FRAG.test(t) : lone && /^(a|I)$/.test(t) && !/[ɪʊ]/.test(s[en] || '');
     if (ok) out.push({st, en, t});
   };
   while ((m = re.exec(s))) {

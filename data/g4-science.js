@@ -22,7 +22,7 @@
   "先把「振動、直線前進、反射、通路斷路」四個關鍵詞弄懂，很多題就會了。",
   "串聯、並聯最容易混：電池串聯變亮；燈泡串聯變暗、拿掉一個全滅。",
   "看電路圖時，用手指沿著電線走一圈，走得回來才是通路。",
-  "寫填充題注意錯字：「振動」不是「震動」，「絕緣體」不是「絕綠體」。"
+  "填代號題先看懂圖，再把每個選項讀完，確定了才按代號；可以選好幾個的，要全部選對才有分。"
  ],
  "notes": [
   {
@@ -555,136 +555,230 @@
    "answer": 3
   },
   {
-   "type": "fill",
+   "section": "三、填代號題：看圖或選項，把代號填進去（每題 2 分，共 16 分；有兩格的每格 1 分）",
+   "type": "code",
    "points": 2,
-   "stem": "聲音可以在固體、液體和<span class='blank'>　</span>體中傳播。",
-   "answer": [
-    "氣|空氣"
-   ],
    "topic": "聲音的傳播",
    "level": "易",
-   "explain": "聲音可以在<b>固體、液體、氣體</b>中傳播，我們平常聽到的聲音大多是靠空氣（氣體）傳過來的。",
-   "blanks": [
-    "答"
+   "stem": "小晴把響著的鬧鐘放進玻璃罩，再慢慢抽走罩子裡的空氣，鈴聲就越來越小，如下圖。這表示玻璃罩裡的鈴聲，原本主要是靠什麼傳播的？",
+   "fig": "<svg viewBox='0 0 340 180' width='340' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><g transform='translate(0 0)'><path d='M32 130 V75 A48 48 0 0 1 128 75 V130' fill='none' stroke='var(--blue)' stroke-width='2.5' stroke-linejoin='round'/><line x1='15' y1='131' x2='145' y2='131' stroke='var(--mute)' stroke-width='5' stroke-linecap='round'/><circle cx='66' cy='82' r='7' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='94' cy='82' r='7' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='80' cy='100' r='20' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><line x1='80' y1='100' x2='80' y2='88' stroke='var(--ink)' stroke-width='1.8' stroke-linecap='round'/><line x1='80' y1='100' x2='89' y2='104' stroke='var(--ink)' stroke-width='1.8' stroke-linecap='round'/><line x1='68' y1='117' x2='64' y2='127' stroke='var(--ink)' stroke-width='2.5' stroke-linecap='round'/><line x1='92' y1='117' x2='96' y2='127' stroke='var(--ink)' stroke-width='2.5' stroke-linecap='round'/><path d='M22 70 q-9 14 0 28 M13 62 q-14 22 0 44 M138 70 q9 14 0 28 M147 62 q14 22 0 44' fill='none' stroke='var(--red)' stroke-width='2' stroke-linejoin='round'/><text x='80' y='170' font-size='14' fill='var(--ink)' text-anchor='middle'>抽氣前：鈴聲很大</text></g><g transform='translate(175 0)'><path d='M32 130 V75 A48 48 0 0 1 128 75 V130' fill='none' stroke='var(--blue)' stroke-width='2.5' stroke-linejoin='round'/><line x1='15' y1='131' x2='145' y2='131' stroke='var(--mute)' stroke-width='5' stroke-linecap='round'/><circle cx='66' cy='82' r='7' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='94' cy='82' r='7' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='80' cy='100' r='20' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><line x1='80' y1='100' x2='80' y2='88' stroke='var(--ink)' stroke-width='1.8' stroke-linecap='round'/><line x1='80' y1='100' x2='89' y2='104' stroke='var(--ink)' stroke-width='1.8' stroke-linecap='round'/><line x1='68' y1='117' x2='64' y2='127' stroke='var(--ink)' stroke-width='2.5' stroke-linecap='round'/><line x1='92' y1='117' x2='96' y2='127' stroke='var(--ink)' stroke-width='2.5' stroke-linecap='round'/><path d='M138 80 q5 8 0 16' fill='none' stroke='var(--red)' stroke-width='1.6' stroke-linejoin='round'/><line x1='112' y1='133' x2='112' y2='146' stroke='var(--mute)' stroke-width='4' stroke-linecap='round'/><text x='122' y='150' font-size='13' fill='var(--ink)' text-anchor='start'>抽氣</text><text x='80' y='170' font-size='14' fill='var(--ink)' text-anchor='middle'>抽氣後：鈴聲很小</text></g></svg>",
+   "bank": [
+    "水",
+    "光線",
+    "空氣",
+    "影子"
    ],
-   "section": "三、填充題（每題 2 分，共 16 分；有兩格的每格 1 分）"
+   "answer": [
+    "丙"
+   ],
+   "explain": "答案是丙（空氣）。抽走空氣以後，能傳播聲音的東西變少，鈴聲就變小了。空氣是<b>氣體</b>，所以氣體可以傳播聲音。",
+   "was": [
+    "氣|空氣"
+   ]
   },
   {
-   "type": "fill",
+   "type": "code",
    "points": 2,
-   "stem": "光遇到不透光的物體被擋住，物體後面照不到光的地方，就形成了<span class='blank'>　</span>。",
-   "answer": [
-    "影子|陰影"
-   ],
    "topic": "光的直線前進",
    "level": "易",
-   "explain": "光直線前進，被擋住的地方沒有光，就是<b>影子</b>。"
+   "stem": "如下圖，燈光照向不透光的積木。牆上的四個點，哪一個在積木的<b>影子</b>裡？（可以用尺畫直線找一找）",
+   "fig": "<svg viewBox='0 0 330 205' width='330' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><circle cx='40' cy='100' r='10' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><text x='40' y='132' font-size='14' fill='var(--ink)' text-anchor='middle'>燈</text><rect x='135' y='80' width='15' height='30' rx='0' fill='var(--greensoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='142' y='134' font-size='14' fill='var(--ink)' text-anchor='middle'>積木</text><line x1='290' y1='10' x2='290' y2='190' stroke='var(--mute)' stroke-width='4' stroke-linecap='round'/><text x='270' y='200' font-size='14' fill='var(--ink)' text-anchor='middle'>牆</text><circle cx='290' cy='25' r='2.8' fill='var(--ink)'/><text x='310' y='30' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>甲</text><circle cx='290' cy='62' r='2.8' fill='var(--ink)'/><text x='310' y='67' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>乙</text><circle cx='290' cy='150' r='2.8' fill='var(--ink)'/><text x='310' y='155' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>丙</text><circle cx='290' cy='180' r='2.8' fill='var(--ink)'/><text x='310' y='185' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>丁</text></svg>",
+   "marks": "甲乙丙丁",
+   "answer": [
+    "乙"
+   ],
+   "explain": "答案是乙。光<b>直線前進</b>，從燈畫直線到乙，會被積木擋住，所以乙照不到光，在影子裡。畫到甲、丙、丁的直線都沒有碰到積木，照得到光。",
+   "was": [
+    "影子|陰影"
+   ]
   },
   {
-   "type": "fill",
+   "type": "code",
    "points": 2,
-   "stem": "小晴拿鏡子把陽光照到牆上，光碰到鏡子後改變方向，這種現象叫做光的<span class='blank'>　</span>。轉動鏡子，牆上的光點位置也會跟著改變。",
-   "answer": [
-    "反射"
-   ],
    "topic": "看見物體與光的反射",
    "level": "易",
-   "explain": "光碰到鏡子這類光滑的面會改變方向，叫做光的<b>反射</b>。鏡子角度一變，反射的方向也跟著變。"
+   "stem": "小晴轉動鏡子，把陽光照到牆上。下面哪一個現象，和「鏡子改變光的方向」的道理相同？",
+   "bank": [
+    "大樹下有一片樹蔭",
+    "從門縫射進來的光是直的",
+    "手擋住燈光，牆上出現手影",
+    "平靜的湖面映出山的倒影"
+   ],
+   "wide": true,
+   "answer": [
+    "丁"
+   ],
+   "explain": "答案是丁。平靜的湖面像鏡子，會讓光<b>反射</b>，所以看得到倒影。甲、丙是光被擋住形成影子，乙是光直線前進。",
+   "was": [
+    "反射"
+   ]
   },
   {
-   "type": "fill",
+   "type": "code",
    "points": 2,
-   "stem": "電池上凸出來的那一端是<span class='blank'>　</span>極。",
+   "topic": "通路與斷路",
+   "level": "易",
+   "stem": "下圖兩顆電池，一顆凸出來的一端朝上，一顆朝下。哪些地方是電池的<b>正極</b>？（把對的都選出來）",
+   "fig": "<svg viewBox='0 0 270 185' width='270' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='53' y='38' width='24' height='10' rx='0' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><rect x='40' y='48' width='50' height='90' rx='4' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='65' y='98' font-size='14' fill='var(--ink)' text-anchor='middle'>電池</text><text x='65' y='28' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>甲</text><text x='65' y='160' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>乙</text><rect x='180' y='38' width='50' height='90' rx='4' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><rect x='193' y='128' width='24' height='10' rx='0' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><text x='205' y='88' font-size='14' fill='var(--ink)' text-anchor='middle'>電池</text><text x='205' y='28' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>丙</text><text x='205' y='160' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>丁</text></svg>",
+   "marks": "甲乙丙丁",
+   "multi": true,
    "answer": [
+    "甲丁"
+   ],
+   "explain": "答案是甲、丁。電池凸出來的一端是<b>正極（＋）</b>，平平的一端是負極（－），和電池朝上或朝下沒有關係。",
+   "was": [
     "正|正極|＋|+|＋極|+極"
-   ],
-   "topic": "通路與斷路",
-   "level": "易",
-   "explain": "電池凸出來那一端是<b>正極（＋）</b>，平平的那一端是負極（－）。"
+   ]
   },
   {
-   "type": "fill",
+   "type": "code",
    "points": 2,
-   "stem": "開關切開時，電路中間出現缺口，電無法流通，燈泡不亮，這種情形叫做<span class='blank'>　</span>。",
+   "topic": "通路與斷路",
+   "level": "易",
+   "stem": "小安用圖釘做了四個開關，如下圖。把它們分別裝進同一個好的電路，哪些會形成<b>斷路</b>，燈泡不亮？（把對的都選出來）",
+   "fig": "<svg viewBox='0 0 345 270' width='345' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><g transform='translate(0 0)'><rect x='25' y='14' width='120' height='66' rx='3' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><path d='M55 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M115 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><circle cx='55' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='115' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><g transform='translate(51 40)'><rect x='0' y='-6' width='68' height='12' rx='6' fill='none' stroke='var(--blue)' stroke-width='3'/><path d='M14 1 H52' stroke='var(--blue)' stroke-width='3'/></g><text x='85' y='124' font-size='14' fill='var(--ink)' text-anchor='middle'>甲　金屬迴紋針</text></g><g transform='translate(172 0)'><rect x='25' y='14' width='120' height='66' rx='3' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><path d='M55 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M115 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><circle cx='55' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='115' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><g transform='translate(51 43) rotate(-28)'><rect x='0' y='-6' width='68' height='12' rx='6' fill='none' stroke='var(--blue)' stroke-width='3'/><path d='M14 1 H52' stroke='var(--blue)' stroke-width='3'/></g><text x='85' y='124' font-size='14' fill='var(--ink)' text-anchor='middle'>乙　金屬迴紋針</text></g><g transform='translate(0 136)'><rect x='25' y='14' width='120' height='66' rx='3' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><path d='M55 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M115 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><circle cx='55' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='115' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><rect x='45' y='33' width='80' height='14' rx='0' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><text x='85' y='124' font-size='14' fill='var(--ink)' text-anchor='middle'>丙　鋁箔紙條</text></g><g transform='translate(172 136)'><rect x='25' y='14' width='120' height='66' rx='3' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><path d='M55 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><path d='M115 40 V98' fill='none' stroke='var(--ink)' stroke-width='2.2' stroke-linejoin='round'/><circle cx='55' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><circle cx='115' cy='40' r='6' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><rect x='45' y='33' width='80' height='14' rx='0' fill='var(--greensoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='85' y='124' font-size='14' fill='var(--ink)' text-anchor='middle'>丁　塑膠片</text></g></svg>",
+   "marks": "甲乙丙丁",
+   "multi": true,
    "answer": [
+    "乙丁"
+   ],
+   "explain": "答案是乙、丁。乙的迴紋針只碰到一個圖釘，電路有缺口；丁的塑膠片不容易導電，電過不去，所以都是<b>斷路</b>。甲的迴紋針和丙的鋁箔都是金屬，接通了兩個圖釘。",
+   "was": [
     "斷路"
-   ],
-   "topic": "通路與斷路",
-   "level": "易",
-   "explain": "電路有缺口、電過不去，叫做<b>斷路</b>。開關就是用來控制通路和斷路的。"
+   ]
   },
   {
-   "type": "fill",
+   "type": "code",
    "points": 2,
-   "stem": "鐵、銅、鋁這些容易讓電通過的物質叫做<span class='blank'>　</span>；塑膠、橡膠這些不容易讓電通過的物質叫做<span class='blank'>　</span>。",
-   "answer": [
-    "導體|良導體|電的良導體",
-    "絕緣體|不良導體|電的不良導體|非導體"
-   ],
    "topic": "導體與絕緣體",
    "level": "中",
-   "explain": "金屬容易導電，是<b>導體</b>；塑膠、橡膠不容易導電，是<b>絕緣體</b>（也叫不良導體）。電線外面包塑膠皮，就是為了防止觸電。",
+   "stem": "看下圖，把螺絲起子和電線的四個部分分成兩類：哪些是容易導電的<b>導體</b>？哪些是不容易導電的<b>絕緣體</b>？",
+   "fig": "<svg viewBox='0 0 330 190' width='330' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='20' y='24' width='90' height='28' rx='10' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><rect x='110' y='34' width='115' height='8' rx='0' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><text x='285' y='43' font-size='14' fill='var(--ink)' text-anchor='middle'>螺絲起子</text><text x='65' y='74' font-size='14' fill='var(--ink)' text-anchor='middle' font-weight='700'>甲 塑膠握把</text><text x='172' y='74' font-size='14' fill='var(--ink)' text-anchor='middle' font-weight='700'>乙 鐵桿</text><rect x='150' y='127' width='80' height='8' rx='0' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.5'/><rect x='20' y='121' width='130' height='20' rx='4' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='285' y='136' font-size='14' fill='var(--ink)' text-anchor='middle'>電線</text><text x='190' y='164' font-size='14' fill='var(--ink)' text-anchor='middle' font-weight='700'>丙 銅線</text><text x='85' y='164' font-size='14' fill='var(--ink)' text-anchor='middle' font-weight='700'>丁 塑膠外皮</text></svg>",
+   "marks": "甲乙丙丁",
+   "multi": true,
+   "answer": [
+    "乙丙",
+    "甲丁"
+   ],
    "blanks": [
-    "第 1 格",
-    "第 2 格"
+    "導體",
+    "絕緣體"
+   ],
+   "explain": "導體是乙鐵桿、丙銅線，金屬容易導電。絕緣體（也叫不良導體）是甲塑膠握把、丁塑膠外皮，不容易導電，可以防止我們觸電。",
+   "was": [
+    "導體|良導體|電的良導體",
+    "絕緣體|不良導體|電的不良導體|非導體"
    ]
   },
   {
-   "type": "fill",
+   "type": "code",
    "points": 2,
-   "stem": "一顆電池接兩個一樣的燈泡時，燈泡<span class='blank'>　</span>聯會比只接一個燈泡暗；燈泡<span class='blank'>　</span>聯時，每個燈泡的亮度和只接一個燈泡時差不多。",
-   "answer": [
-    "串|串聯",
-    "並|並聯"
-   ],
    "topic": "燈泡的串聯與並聯",
    "level": "難",
-   "explain": "燈泡<b>串聯</b>時兩個燈泡排在同一條路上，比較暗；燈泡<b>並聯</b>時各走各的路，亮度和一個燈泡差不多。",
+   "stem": "阿哲用同一顆電池和同一種燈泡做實驗，每個燈泡都會亮，結果如下表（■ 越多表示越亮）。A、B 兩種接法，分別是怎麼接的？",
+   "fig": "<table><tr><th>接法</th><th>燈泡數量</th><th>每個燈泡的亮度</th></tr><tr><td>只接一個燈泡</td><td>1 個</td><td>■■■■</td></tr><tr><td>A 接法</td><td>2 個</td><td>■■</td></tr><tr><td>B 接法</td><td>2 個</td><td>■■■■</td></tr></table>",
+   "bank": [
+    "兩個燈泡並聯",
+    "兩個燈泡都沒有接到電池",
+    "兩個燈泡串聯",
+    "兩個燈泡中間的電線斷了"
+   ],
+   "answer": [
+    "丙",
+    "甲"
+   ],
    "blanks": [
-    "第 1 格",
-    "第 2 格"
+    "A 接法",
+    "B 接法"
+   ],
+   "explain": "A 選丙：兩個燈泡<b>串聯</b>，每個都比只接一個燈泡暗。B 選甲：兩個燈泡<b>並聯</b>，每個的亮度和只接一個燈泡差不多。乙、丁的燈泡都不會亮。",
+   "was": [
+    "串|串聯",
+    "並|並聯"
    ]
   },
   {
-   "type": "fill",
+   "type": "code",
    "points": 2,
-   "stem": "大約兩百多年前，義大利科學家<span class='blank'>　</span>把銅片、鋅片和泡過鹽水的布片一層一層疊起來，做出了早期的電池。",
-   "answer": [
-    "伏打|伏特|Volta|volta"
-   ],
    "topic": "小馬達與伏打電池",
    "level": "中",
-   "explain": "這是<b>伏打</b>做的「伏打電池」。後來電壓的單位「伏特」就是用他的名字命名的。"
+   "stem": "大約兩百多年前，一位義大利科學家照下圖的方法，把材料一層一層疊起來，做出了早期的電池。這位科學家是誰？",
+   "fig": "<svg viewBox='0 0 270 150' width='270' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='30' y='12' width='110' height='21' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.3'/><text x='152' y='27' font-size='14' fill='var(--ink)' text-anchor='start'>銅片</text><rect x='30' y='33' width='110' height='21' fill='var(--line)' stroke='var(--ink)' stroke-width='1.3'/><text x='152' y='48' font-size='14' fill='var(--ink)' text-anchor='start'>鋅片</text><rect x='30' y='54' width='110' height='21' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.3'/><text x='152' y='69' font-size='14' fill='var(--ink)' text-anchor='start'>泡過鹽水的布</text><rect x='30' y='75' width='110' height='21' fill='var(--yellow)' stroke='var(--ink)' stroke-width='1.3'/><text x='152' y='90' font-size='14' fill='var(--ink)' text-anchor='start'>銅片</text><rect x='30' y='96' width='110' height='21' fill='var(--line)' stroke='var(--ink)' stroke-width='1.3'/><text x='152' y='111' font-size='14' fill='var(--ink)' text-anchor='start'>鋅片</text><rect x='30' y='117' width='110' height='21' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.3'/><text x='152' y='132' font-size='14' fill='var(--ink)' text-anchor='start'>泡過鹽水的布</text></svg>",
+   "bank": [
+    "愛迪生",
+    "伏打",
+    "牛頓",
+    "貝爾"
+   ],
+   "answer": [
+    "乙"
+   ],
+   "explain": "答案是乙（伏打），這種電池叫做「伏打電池」。後來電壓的單位「伏特」就是用他的名字命名的。",
+   "was": [
+    "伏打|伏特|Volta|volta"
+   ]
   },
   {
-   "type": "open",
+   "section": "四、看圖填代號題（每題 5 分，共 10 分）",
+   "type": "code",
    "points": 5,
-   "stem": "請寫出兩件「安全用電」要注意的事，並說明為什麼要這樣做。",
    "topic": "用電安全與節約",
    "level": "中",
-   "step": 0.5,
-   "rubric": [
-    "寫出第 1 件正確的安全用電做法（1 分）",
-    "說明第 1 件的原因（1.5 分）",
-    "寫出第 2 件正確的安全用電做法（1 分）",
-    "說明第 2 件的原因（1.5 分）"
+   "stem": "看下圖的六種做法，每一格填入最符合的一個代號。<br>① 用電量太大，電線會過熱，可能失火<br>② 銅線露出來，碰到會觸電<br>③ 水會讓電通過，可能會觸電<br>④ 可能把電線裡面的銅線拉斷<br>⑤ 正確、安全的做法",
+   "fig": "<svg viewBox='0 0 346 262' width='346' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><g transform='translate(0 0)'><rect x='2' y='2' width='111' height='126' fill='none' stroke='var(--line)' stroke-width='1.5'/><rect x='6' y='20' width='32' height='44' rx='4' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><line x1='15' y1='36' x2='29' y2='36' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><line x1='15' y1='48' x2='29' y2='48' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><line x1='42' y1='36' x2='50' y2='36' stroke='var(--mute)' stroke-width='2.5' stroke-linecap='round'/><line x1='42' y1='48' x2='50' y2='48' stroke='var(--mute)' stroke-width='2.5' stroke-linecap='round'/><rect x='50' y='31' width='20' height='22' rx='3' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><path d='M70 42 H110' fill='none' stroke='var(--ink)' stroke-width='3' stroke-linejoin='round'/><circle cx='88' cy='42' r='10' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='88' y='47' font-size='13' fill='var(--ink)' text-anchor='middle'>手</text><line x1='82' y1='22' x2='104' y2='22' stroke='var(--red)' stroke-width='2.4'/><path d='M109.0 22.0 L98.9 17.2 L98.9 26.8 Z' fill='var(--red)'/><text x='57' y='92' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>甲</text><text x='57' y='115' font-size='13' fill='var(--ink)' text-anchor='middle'>拉電線拔插頭</text></g><g transform='translate(115 0)'><rect x='2' y='2' width='111' height='126' fill='none' stroke='var(--line)' stroke-width='1.5'/><rect x='12' y='20' width='32' height='44' rx='4' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><line x1='21' y1='36' x2='35' y2='36' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><line x1='21' y1='48' x2='35' y2='48' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><path d='M40 28 Q58 18 74 28 T104 28 L100 58 Q84 66 70 58 T42 58 Z' fill='var(--bluesoft)' stroke='var(--blue)' stroke-width='1.6' stroke-linejoin='round'/><text x='73' y='48' font-size='13' fill='var(--ink)' text-anchor='middle'>溼抹布</text><text x='57' y='92' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>乙</text><text x='57' y='115' font-size='13' fill='var(--ink)' text-anchor='middle'>溼抹布擦插座</text></g><g transform='translate(230 0)'><rect x='2' y='2' width='111' height='126' fill='none' stroke='var(--line)' stroke-width='1.5'/><rect x='6' y='20' width='32' height='44' rx='4' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><line x1='15' y1='36' x2='29' y2='36' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><line x1='15' y1='48' x2='29' y2='48' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><line x1='42' y1='36' x2='50' y2='36' stroke='var(--mute)' stroke-width='2.5' stroke-linecap='round'/><line x1='42' y1='48' x2='50' y2='48' stroke='var(--mute)' stroke-width='2.5' stroke-linecap='round'/><rect x='50' y='31' width='20' height='22' rx='3' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><path d='M70 42 Q90 42 108 64' fill='none' stroke='var(--ink)' stroke-width='3' stroke-linejoin='round'/><circle cx='60' cy='42' r='10' fill='var(--yellowsoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='60' y='47' font-size='13' fill='var(--ink)' text-anchor='middle'>手</text><line x1='50' y1='18' x2='74' y2='18' stroke='var(--red)' stroke-width='2.4'/><path d='M79.0 18.0 L68.9 13.2 L68.9 22.8 Z' fill='var(--red)'/><text x='57' y='92' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>丙</text><text x='57' y='115' font-size='13' fill='var(--ink)' text-anchor='middle'>捏住插頭拔</text></g><g transform='translate(0 131)'><rect x='2' y='2' width='111' height='126' fill='none' stroke='var(--line)' stroke-width='1.5'/><rect x='8' y='48' width='98' height='18' rx='4' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><rect x='14' y='34' width='14' height='14' rx='2' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><path d='M21 34 V10' fill='none' stroke='var(--ink)' stroke-width='2.6' stroke-linejoin='round'/><rect x='38' y='34' width='14' height='14' rx='2' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><path d='M45 34 V10' fill='none' stroke='var(--ink)' stroke-width='2.6' stroke-linejoin='round'/><rect x='62' y='34' width='14' height='14' rx='2' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><path d='M69 34 V10' fill='none' stroke='var(--ink)' stroke-width='2.6' stroke-linejoin='round'/><rect x='86' y='34' width='14' height='14' rx='2' fill='var(--line)' stroke='var(--ink)' stroke-width='1.5'/><path d='M93 34 V10' fill='none' stroke='var(--ink)' stroke-width='2.6' stroke-linejoin='round'/><text x='57' y='92' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>丁</text><text x='57' y='115' font-size='13' fill='var(--ink)' text-anchor='middle'>延長線插滿電器</text></g><g transform='translate(115 131)'><rect x='2' y='2' width='111' height='126' fill='none' stroke='var(--line)' stroke-width='1.5'/><path d='M6 40 H42' fill='none' stroke='var(--blue)' stroke-width='11' stroke-linejoin='round'/><path d='M72 40 H109' fill='none' stroke='var(--blue)' stroke-width='11' stroke-linejoin='round'/><path d='M42 37 H72 M42 40 H72 M42 43 H72' fill='none' stroke='var(--yellow)' stroke-width='2' stroke-linejoin='round'/><path d='M44 24 L50 30 M57 20 V29 M70 24 L64 30' fill='none' stroke='var(--red)' stroke-width='2' stroke-linejoin='round'/><text x='57' y='92' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>戊</text><text x='57' y='115' font-size='13' fill='var(--ink)' text-anchor='middle'>電線外皮破了</text></g><g transform='translate(230 131)'><rect x='2' y='2' width='111' height='126' fill='none' stroke='var(--line)' stroke-width='1.5'/><rect x='8' y='20' width='32' height='44' rx='4' fill='var(--paper)' stroke='var(--ink)' stroke-width='1.5'/><line x1='17' y1='36' x2='31' y2='36' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><line x1='17' y1='48' x2='31' y2='48' stroke='var(--ink)' stroke-width='2.6' stroke-linecap='round'/><path d='M24 48 Q44 60 60 42 T106 38' fill='none' stroke='var(--mute)' stroke-width='3.5' stroke-linejoin='round'/><text x='82' y='24' font-size='13' fill='var(--ink)' text-anchor='middle'>鐵絲</text><text x='57' y='92' font-size='15' fill='var(--ink)' text-anchor='middle' font-weight='700'>己</text><text x='57' y='115' font-size='13' fill='var(--ink)' text-anchor='middle'>鐵絲插進插座孔</text></g></svg>",
+   "marks": "甲乙丙丁戊己",
+   "answer": [
+    "丁",
+    "戊",
+    "乙",
+    "甲",
+    "丙"
    ],
-   "sample": "1. 手溼的時候不要碰插頭或開關，因為水容易導電，可能會觸電。2. 一個插座不要同時插太多電器，因為用電太多電線會過熱，可能引起火災。（也可以寫：拔插頭要捏住插頭不要拉電線、不要用手指或金屬戳插座孔、電線外皮破了要請大人更換等。）",
-   "section": "四、問答題（每題 5 分，共 10 分）"
+   "blanks": [
+    "①",
+    "②",
+    "③",
+    "④",
+    "⑤"
+   ],
+   "explain": "① 丁：延長線插滿電器，一起使用會讓電線過熱。② 戊：電線外皮破了，要請大人更換。③ 乙：溼抹布有水，不可以擦插著電的插座。④ 甲：不可以拉著電線拔插頭。⑤ 丙：捏住插頭再拔才安全。己用鐵絲插進插座孔也會觸電，很危險。",
+   "was": [
+    "open"
+   ]
   },
   {
-   "type": "open",
+   "type": "code",
    "points": 5,
-   "stem": "小安發現教室常常沒人卻開著燈和電扇。請寫出兩個在教室或家裡可以「節約用電」的做法，並說明節約用電有什麼好處。",
    "topic": "用電安全與節約",
    "level": "易",
-   "step": 0.5,
-   "rubric": [
-    "寫出第 1 個合理的節約用電做法（1.5 分）",
-    "寫出第 2 個合理的節約用電做法（1.5 分）",
-    "說明節約用電的好處，例如省錢、減少發電造成的汙染、愛護地球（2 分）"
+   "stem": "小安記錄了教室兩週的用電情形，如下圖。請選出適合的詞，完成他的紀錄。<br>第一週，大家去操場上課時，教室的燈和電扇都<span class='blank'>①</span>。第二週，離開教室前都有人把燈和電扇<span class='blank'>②</span>。比一比兩週的用電量，第二週<span class='blank'>③</span>了。這樣做，學校要繳的<span class='blank'>④</span>會減少，發電時排出的<span class='blank'>⑤</span>也會減少，可以保護環境。",
+   "fig": "<svg viewBox='0 0 260 190' width='260' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><text x='130' y='18' font-size='14' fill='var(--ink)' text-anchor='middle'>教室一週的用電量（度）</text><line x1='40' y1='152' x2='220' y2='152' stroke='var(--ink)' stroke-width='2' stroke-linecap='round'/><rect x='65' y='44' width='44' height='108' rx='0' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='87' y='38' font-size='14' fill='var(--ink)' text-anchor='middle'>30</text><text x='87' y='175' font-size='14' fill='var(--ink)' text-anchor='middle'>第一週</text><rect x='145' y='87.2' width='44' height='64.8' rx='0' fill='var(--bluesoft)' stroke='var(--ink)' stroke-width='1.5'/><text x='167' y='81.2' font-size='14' fill='var(--ink)' text-anchor='middle'>18</text><text x='167' y='175' font-size='14' fill='var(--ink)' text-anchor='middle'>第二週</text></svg>",
+   "bank": [
+    "電費",
+    "一直開著",
+    "變多",
+    "隨手關掉",
+    "變少",
+    "汙染"
    ],
-   "sample": "做法：1. 離開教室時隨手關燈、關電扇。2. 冰箱門不要開太久，電視沒人看就關掉。好處：可以省電費，也能減少發電時產生的汙染，保護地球環境。"
+   "answer": [
+    "乙",
+    "丁",
+    "戊",
+    "甲",
+    "己"
+   ],
+   "blanks": [
+    "①",
+    "②",
+    "③",
+    "④",
+    "⑤"
+   ],
+   "explain": "① 乙（一直開著），② 丁（隨手關掉），③ 戊（變少）：用電量從 30 度減少到 18 度。④ 甲（電費），⑤ 己（汙染）。隨手關燈、關電扇可以節約用電，又能愛護地球。",
+   "was": [
+    "open"
+   ]
   }
  ]
 };

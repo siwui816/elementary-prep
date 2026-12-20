@@ -9,8 +9,16 @@ for (const file of process.argv.slice(2)) {
   const units = ctx.window.UNITS;                   // data/units/ 的單元小考，一個檔有好幾份
   for (const set of units || [(ctx.window.SETS || [])[0]]) {   // data/sets/ 的第二份卷
   let base = null, pool = [];
-  if (set) { const b = `g${set.grade}-${set.subject}`; vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', 'data', b + '.js'), 'utf8'), ctx); base = ctx.window.BANK[b]; pool = base.questions.map((q, j) => [`第一份第 ${j + 1} 題`, q]);
-    if (units) { const c2 = {window: {}}; vm.createContext(c2); for (const a of ['art/en-art.js','art/en-figs-g4.js','art/en-figs-g6.js','data/sets/' + b + '-2.js']) vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', a), 'utf8'), c2); c2.window.SETS[0].questions.forEach((q, j) => pool.push([`第二份第 ${j + 1} 題`, q])); units.forEach(u => { if (u !== set && units.indexOf(u) < units.indexOf(set)) u.questions.forEach((q, j) => pool.push([`${u.key} 第 ${j + 1} 題`, q])); }); } }
+  if (set) {                                          // 和同科所有其他試卷、單元小考比對有沒有重複
+    const b = `g${set.grade}-${set.subject}`, path = require('path'), at = f => path.join(__dirname, '..', f);
+    const c2 = {window: {}}; vm.createContext(c2);
+    const run = f => { if (fs.existsSync(at(f)) && path.resolve(at(f)) !== path.resolve(file)) try { vm.runInContext(fs.readFileSync(at(f), 'utf8'), c2); } catch (e) { console.log(`（${f} 暫時讀不進來：${e.message}）`); } };
+    ['art/en-art.js', 'art/en-figs-g4.js', 'art/en-figs-g6.js', `data/${b}.js`, ...[2, 3, 4, 5, 6, 7, 8, 9].map(n => `data/sets/${b}-${n}.js`), `data/units/${b}.js`].forEach(run);
+    base = c2.window.BANK[b]; pool = base.questions.map((q, j) => [`第 1 份第 ${j + 1} 題`, q]);
+    (c2.window.SETS || []).forEach(x => x.questions.forEach((q, j) => pool.push([`第 ${x.key} 份第 ${j + 1} 題`, q])));
+    (c2.window.UNITS || []).forEach(u => u.questions.forEach((q, j) => pool.push([`單元 ${u.key} 第 ${j + 1} 題`, q])));
+    (units || []).forEach(u => { if (units.indexOf(u) < units.indexOf(set)) u.questions.forEach((q, j) => pool.push([`${u.key} 第 ${j + 1} 題`, q])); });
+  }
   const s = set ? {...base, ...set, id: set.subject, notes: []} : Object.values(ctx.window.BANK || {})[0];
   if (!s) { console.log(`${file} 找不到 window.BANK、window.SETS 或 window.UNITS`); bad++; continue; }
   const err = [], warn = [], L = 'ABCD';
@@ -18,7 +26,7 @@ for (const file of process.argv.slice(2)) {
     ['grade', 'subject', 'key', 'title', 'scope', 'minutes', 'questions', ...(units ? ['no'] : [])].forEach(f => { if (set[f] == null) err.push(`缺少欄位 ${f}`); });
     const plain = x => String(x || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/[\s，。、？！「」：；,.?!]/g, '');
     const grams = x => { const o = new Set(); for (let i = 0; i + 2 < x.length; i++) o.add(x.slice(i, i + 3)); return o; };
-    const body = q => plain(q.stem) + (q.options || []).map(plain).sort().join('');
+    const body = q => plain(q.stem) + (q.options || q.bank || []).map(plain).sort().join('');
     const topics = new Set(base.questions.map(q => q.topic)), per = {}, per0 = {};
     base.questions.forEach(q => per0[q.topic] = (per0[q.topic] || 0) + q.points);
     set.questions.forEach((q, i) => {
@@ -39,6 +47,7 @@ for (const file of process.argv.slice(2)) {
     if (!q.stem) err.push(`第 ${n} 題沒有 stem`);
     if (!q.topic) warn.push(`第 ${n} 題沒有 topic`);
     if (q.passage && !(s.passages || {})[q.passage]) err.push(`第 ${n} 題 passage ${q.passage} 不存在`);
+    if (+s.grade === 4 && ['science', 'social'].includes(s.id) && ['fill', 'open'].includes(t)) err.push(`第 ${n} 題：四年級自然、社會不出自己寫答案的題目，要用 code（填代號）`);
     if (t !== 'open' && !q.explain) warn.push(`第 ${n} 題沒有 explain`);
     if (t === 'single') {
       if (!Array.isArray(q.options) || q.options.length !== 4) err.push(`第 ${n} 題要剛好 4 個選項`);
@@ -52,6 +61,17 @@ for (const file of process.argv.slice(2)) {
       if (!Array.isArray(q.answer) || !q.answer.length || q.answer.some(a => typeof a !== 'string' || !a)) err.push(`第 ${n} 題 answer 要是非空字串陣列`);
       if (q.blanks && q.blanks.length !== q.answer.length) err.push(`第 ${n} 題 blanks 數量不符`);
       if (q.mustHave && q.mustHave.length !== q.answer.length) err.push(`第 ${n} 題 mustHave 數量不符`);
+    } else if (t === 'code') {
+      const mk = q.marks ? [...q.marks] : [...'甲乙丙丁戊己庚辛'].slice(0, (q.bank || []).length);
+      if (mk.length < 3) err.push(`第 ${n} 題填代號至少要有 3 個代號（bank 或 marks）`);
+      if (q.bank && q.bank.length !== mk.length) err.push(`第 ${n} 題 bank 和 marks 數量不符`);
+      if (q.bank && new Set(q.bank).size !== q.bank.length) err.push(`第 ${n} 題 bank 有重複選項`);
+      if (!q.bank && !q.fig && !q.passage) err.push(`第 ${n} 題沒有 bank 也沒有 fig，學生看不到代號是什麼`);
+      if (!q.bank && q.fig && !mk.every(c => q.fig.includes(c))) err.push(`第 ${n} 題的 fig 裡找不到全部代號 ${mk.join('')}`);
+      if (!Array.isArray(q.answer) || !q.answer.length) err.push(`第 ${n} 題 answer 要是陣列`);
+      else q.answer.forEach((a, j) => { if (typeof a !== 'string' || !a || ![...a].every(c => mk.includes(c))) err.push(`第 ${n} 題第 ${j + 1} 格 answer「${a}」不是有效代號`); else if (!q.multi && a.length > 1) err.push(`第 ${n} 題一格有好幾個代號，要加 multi: true`); else if (a !== mk.filter(c => a.includes(c)).join('')) err.push(`第 ${n} 題 answer「${a}」要照代號順序寫`); });
+      if (q.answer && q.answer.length > 1 && !q.blanks) warn.push(`第 ${n} 題有好幾格但沒寫 blanks 標籤`);
+      if (q.blanks && q.blanks.length !== q.answer.length) err.push(`第 ${n} 題 blanks 數量不符`);
     } else if (t === 'open') {
       if (!Array.isArray(q.rubric) || !q.rubric.length) err.push(`第 ${n} 題沒有 rubric`);
       if (!q.sample) err.push(`第 ${n} 題沒有 sample`);

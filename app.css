@@ -554,3 +554,32 @@ body[data-s] #app .nfig,body[data-s] #app .fig{--red:light-dark(#d32f4c,#ff6b81)
 /* 有新版本的提示 */
 .newver{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:var(--yellowsoft);color:var(--ink);border-bottom:2px solid var(--line)}
 @media print{.newver{display:none!important}}
+
+/* 填代號題 */
+.bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:12px 0 0 2.6em;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px}
+.bank.wide{grid-template-columns:minmax(0,1fr)}
+.bank>div{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.bank>div>span{min-width:0;flex:1}
+.bank.pics{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.bank svg{max-width:100%;height:auto;display:block}
+.mk{flex:none;display:inline-grid;place-items:center;width:1.75em;height:1.75em;border-radius:6px;border:1.5px solid var(--ink);line-height:1;font-weight:700}
+.codes{display:grid;gap:10px;margin:12px 0 0 2.6em}
+.code{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:6px 10px;border-radius:10px}
+.clab{font-weight:700;min-width:5em}
+.cbtns{display:flex;flex-wrap:wrap;gap:8px}
+.cb{min-width:48px;min-height:48px;padding:0 10px;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:10px;font-weight:700}
+.cb.sel,.cb.sel:disabled{background:var(--pencil);color:var(--bg);border-color:var(--pencil);opacity:1}
+.code.right{background:var(--okbg)}.code.right .cb.sel{background:var(--ok);border-color:var(--ok)}
+.code.wrong{background:var(--redsoft)}.code.wrong .cb.sel{background:var(--red);border-color:var(--red)}
+.wq .bank,.wq .codes{margin-left:0}.ccheck{margin-top:12px}
+.t-code{break-inside:avoid}
+@media(max-width:600px){.bank,.codes{margin-left:0}.bank:not(.pics){grid-template-columns:minmax(0,1fr)}.bank.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qt.t-code{border-color:var(--green);color:var(--green)}
+body #app button.cb{color:var(--ink)!important;justify-content:center}
+body #app button.cb.sel{color:var(--bg)!important}
+button.cb:disabled{opacity:.8}
+/* 中等寬度：工具列只留圖示，科目才不會被擠掉 */
+@media(min-width:761px) and (max-width:1180px){.tools a span:not(.lbl){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* 答錯一律用紅色，不跟著科目換色；選項裡的圖也用原本的顏色 */
+body[data-s] #app .opt.wrong,body[data-s] #app .code.wrong,body[data-s] #app .fill input.wrong,body[data-s] #app .sheetgrid button.bad,body[data-s] #app .bank svg{--red:light-dark(#d32f4c,#ff6b81);--redsoft:light-dark(#fde3e8,#3a1f26);--line:light-dark(#f2b8c3,#5a2f39)}
+.bank svg text:not([fill]),.fig svg text:not([fill]){fill:var(--ink)}
